@@ -37,6 +37,7 @@ export async function onRequestPost({ request, env }) {
       member: { id, fullName, email, role: "member" }
     }, 201, { "Set-Cookie": session.cookie });
   } catch (error) {
+    console.error("AmatexGlobal registration error:", error);
     if (String(error?.message || "").includes("UNIQUE")) {
       return json({ error: "An account with that email already exists." }, 409);
     }
