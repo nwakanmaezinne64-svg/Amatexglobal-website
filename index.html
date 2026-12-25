@@ -155,6 +155,26 @@ footer a:hover{color:white}
 .overlay.show{display:block}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:12px 20px;border-radius:10px;z-index:120;font-size:12px;display:none}
 .toast.show{display:block}
+
+/* Member account interface */
+.account-link{border:1px solid var(--border);background:#fff;color:var(--navy);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800}
+.account-panel{display:none;position:fixed;inset:0;z-index:150;background:#06162dcc;padding:18px;overflow:auto;align-items:center;justify-content:center}
+.account-panel.open{display:flex}
+.account-card{width:min(460px,100%);background:#fff;border-radius:20px;padding:25px;box-shadow:0 25px 70px #00102c55;position:relative}
+.account-card h2{color:var(--navy);font-size:25px;margin:7px 0}
+.account-card p{color:var(--muted);font-size:13px}
+.account-close{position:absolute;right:17px;top:17px;border:0;background:#edf3fb;border-radius:8px;padding:8px 11px}
+.account-tabs{display:flex;gap:8px;margin:20px 0}
+.account-tab{flex:1;border:1px solid var(--border);background:#f4f7fc;color:#52647c;padding:10px;border-radius:9px;font-weight:800;font-size:12px}
+.account-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.account-form{display:grid;gap:11px}
+.account-form input{width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;outline-color:var(--blue)}
+.account-form .btn{width:100%;margin-top:3px}
+.account-message{min-height:20px;margin-top:12px;font-size:12px;color:var(--blue);overflow-wrap:anywhere}
+.account-help{font-size:11px!important;margin-top:12px}
+.member-greeting{font-size:11px;color:var(--blue);font-weight:800;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:560px){.account-link{padding:9px 10px;font-size:11px}.account-card{padding:22px 18px}}
+
 @media(max-width:900px){
  .navlinks{display:none;position:absolute;top:76px;left:0;right:0;background:white;padding:20px;box-shadow:var(--shadow);flex-direction:column;align-items:flex-start}
  .navlinks.show{display:flex}
@@ -194,6 +214,8 @@ footer a:hover{color:white}
    <a href="#platforms">Platforms</a><a href="#academy">Academy</a><a href="#about">About</a><a href="#contact">Contact</a>
   </nav>
   <div class="nav-actions">
+   <span class="member-greeting" id="memberGreeting" hidden></span>
+   <button class="account-link" id="accountOpen" onclick="openAccount()">Sign in / Join</button>
    <button class="cart-btn" onclick="toggleCart()">Cart <span class="cart-count" id="cartCount">0</span></button>
    <a class="btn btn-primary" href="#store">Shop Now</a>
    <button class="menu-toggle" onclick="toggleMenu()" aria-label="Open navigation">☰</button>
@@ -338,6 +360,28 @@ footer a:hover{color:white}
  </div>
 </footer>
 
+
+<div class="account-panel" id="accountPanel" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+ <div class="account-card">
+  <button class="account-close" type="button" onclick="closeAccount()" aria-label="Close account panel">✕</button>
+  <div class="eyebrow" style="color:#1264e8">AMATEXGLOBAL MEMBERS</div>
+  <h2 id="accountTitle">Welcome to AmatexGlobal</h2>
+  <p>Create a member account or sign in to access your member experience.</p>
+  <div class="account-tabs">
+   <button class="account-tab active" id="loginTab" type="button" onclick="showAccountMode('login')">Sign in</button>
+   <button class="account-tab" id="registerTab" type="button" onclick="showAccountMode('register')">Create account</button>
+  </div>
+  <form class="account-form" id="accountForm" onsubmit="submitAccount(event)">
+   <input id="accountName" autocomplete="name" placeholder="Full name" maxlength="100" hidden>
+   <input id="accountEmail" type="email" autocomplete="email" placeholder="Email address" required>
+   <input id="accountPassword" type="password" autocomplete="current-password" placeholder="Password (at least 12 characters for new accounts)" minlength="12" maxlength="128" required>
+   <button class="btn btn-primary" id="accountSubmit" type="submit">Sign in securely</button>
+  </form>
+  <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+  <p class="account-help">Use an email address you can access. Keep your password private. Account creation currently provides a standard member account only.</p>
+ </div>
+</div>
+
 <div class="overlay" id="overlay" onclick="toggleCart()"></div>
 <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart">
  <div class="drawer-head"><h2>Your Shopping Cart</h2><button class="close" onclick="toggleCart()">✕</button></div>
@@ -359,6 +403,74 @@ const products = [
 ];
 let selectedCategory="All";
 let cart={};
+
+
+let accountMode="login";
+function openAccount(){document.getElementById("accountPanel").classList.add("open");document.body.style.overflow="hidden";document.getElementById("accountMessage").textContent="";showAccountMode(accountMode)}
+function closeAccount(){document.getElementById("accountPanel").classList.remove("open");document.body.style.overflow=""}
+function showAccountMode(mode){
+ accountMode=mode;
+ const registering=mode==="register";
+ document.getElementById("accountName").hidden=!registering;
+ document.getElementById("accountName").required=registering;
+ document.getElementById("accountPassword").minLength=registering?12:1;
+ document.getElementById("accountPassword").autocomplete=registering?"new-password":"current-password";
+ document.getElementById("accountPassword").placeholder=registering?"Create a password (12–128 characters)":"Password";
+ document.getElementById("accountSubmit").textContent=registering?"Create member account":"Sign in securely";
+ document.getElementById("loginTab").classList.toggle("active",!registering);
+ document.getElementById("registerTab").classList.toggle("active",registering);
+ document.getElementById("accountMessage").textContent="";
+}
+async function submitAccount(event){
+ event.preventDefault();
+ const message=document.getElementById("accountMessage");
+ const button=document.getElementById("accountSubmit");
+ const payload={email:document.getElementById("accountEmail").value.trim(),password:document.getElementById("accountPassword").value};
+ if(accountMode==="register")payload.fullName=document.getElementById("accountName").value.trim();
+ button.disabled=true;button.textContent="Please wait…";message.textContent="";
+ try{
+  const response=await fetch(accountMode==="register"?"/api/register":"/api/login",{
+   method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)
+  });
+  const data=await response.json().catch(()=>({error:"The server returned an unreadable response."}));
+  if(!response.ok)throw new Error(data.error||"Unable to complete your request.");
+  message.textContent=data.message||"Your account request was successful.";
+  document.getElementById("accountForm").reset();
+  await refreshMember();
+  if(accountMode==="register"){accountMode="login";showAccountMode("login");message.textContent="Account created. You are now signed in."}
+  else {message.textContent="Signed in successfully."}
+  setTimeout(closeAccount,1200);
+ }catch(error){message.textContent=error.message||"A network error occurred. Please try again."}
+ finally{button.disabled=false;button.textContent=accountMode==="register"?"Create member account":"Sign in securely"}
+}
+async function refreshMember(){
+ const openButton=document.getElementById("accountOpen");
+ const greeting=document.getElementById("memberGreeting");
+ try{
+  const response=await fetch("/api/me",{credentials:"same-origin"});
+  if(!response.ok)throw new Error("Not signed in");
+  const data=await response.json();
+  greeting.textContent=data.member.fullName;
+  greeting.hidden=false;
+  openButton.textContent="Sign out";
+  openButton.onclick=signOut;
+ }catch{
+  greeting.hidden=true;
+  openButton.textContent="Sign in / Join";
+  openButton.onclick=openAccount;
+ }
+}
+async function signOut(){
+ const button=document.getElementById("accountOpen");
+ button.disabled=true;
+ try{
+  const response=await fetch("/api/logout",{method:"POST",credentials:"same-origin"});
+  if(!response.ok)throw new Error("Sign-out failed. Please try again.");
+  await refreshMember();
+  showToast("You have signed out.");
+ }catch(error){showToast(error.message)}
+ finally{button.disabled=false}
+}
 
 function renderProducts(){
  const q=document.getElementById("productSearch").value.toLowerCase();
@@ -429,6 +541,7 @@ function demoForm(event,name){
 document.getElementById("year").textContent=new Date().getFullYear();
 renderProducts();
 updateCart();
+refreshMember();
 </script>
 </body>
 </html>
