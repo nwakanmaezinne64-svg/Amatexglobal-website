@@ -247,6 +247,32 @@ footer a:hover{color:white}
 .suite-card-body p{min-height:62px}
 .suite-tag{margin-top:8px}
 
+
+/* App directory and partner promotion */
+.app-market{background:#fff}
+.app-market-head{max-width:760px;text-align:center;margin:0 auto 30px}
+.app-market-head h2{font-size:clamp(29px,4vw,42px);line-height:1.15;color:var(--navy);margin:10px 0}
+.app-market-head p{color:var(--muted)}
+.app-market-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.app-market-card{border:1px solid var(--border);border-radius:17px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(14,42,83,.06);display:flex;flex-direction:column}
+.app-market-visual{height:128px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#edf4ff,#f8fbff);padding:20px}
+.app-market-logo{font-size:23px;font-weight:900;letter-spacing:-1px;color:var(--navy);text-align:center}
+.app-market-logo small{display:block;font-size:10px;letter-spacing:2px;color:var(--blue);margin-top:4px}
+.app-market-body{padding:17px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.app-market-body h3{font-size:17px;color:var(--navy);margin-bottom:6px}
+.app-market-body p{font-size:12px;color:var(--muted);flex:1}
+.app-market-body a{margin-top:13px}
+.app-market-label{font-size:9px;text-transform:uppercase;font-weight:850;letter-spacing:1px;color:#1264e8;margin-bottom:7px}
+.app-submit{margin-top:34px;padding:26px;border-radius:19px;background:#f3f7fd;border:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.app-submit h3{font-size:23px;color:var(--navy);margin-bottom:8px}
+.app-submit p{font-size:13px;color:var(--muted)}
+.app-submit-form{display:grid;gap:10px}
+.app-submit-form input,.app-submit-form textarea,.app-submit-form select{width:100%;border:1px solid var(--border);border-radius:9px;padding:11px;background:#fff;color:var(--text)}
+.app-submit-form textarea{min-height:75px;resize:vertical}
+.app-market-note{font-size:11px;color:var(--muted);margin-top:18px;text-align:center}
+@media(max-width:900px){.app-market-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.app-market-grid{grid-template-columns:1fr}.app-submit{grid-template-columns:1fr;padding:20px}}
+
 </style>
 </head>
 <body>
@@ -256,7 +282,7 @@ footer a:hover{color:white}
   <a class="logo" href="#home">AMATEX<span>GLOBAL</span></a>
   <nav class="navlinks" id="navlinks">
    <a href="#home">Home</a><a href="#store">Store</a><a href="#services">Services</a>
-   <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#academy">Academy</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
+   <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#app-market">App Directory</a><a href="#academy">Academy</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
   </nav>
   <div class="nav-actions">
    <span class="member-greeting" id="memberGreeting" hidden></span>
@@ -408,6 +434,35 @@ footer a:hover{color:white}
  </div>
 </section>
 
+
+
+<section id="app-market" class="app-market">
+ <div class="container">
+  <div class="app-market-head">
+   <div class="eyebrow">AmatexGlobal app directory</div>
+   <h2>Discover apps, suppliers and business tools</h2>
+   <p>Explore third-party platforms that businesses may use for sourcing, ecommerce, fulfilment and online selling. App owners can submit their products for consideration.</p>
+  </div>
+  <div class="app-market-grid">
+   <article class="app-market-card"><div class="app-market-visual"><div class="app-market-logo">Alibaba<small>WHOLESALE SOURCING</small></div></div><div class="app-market-body"><div class="app-market-label">Supplier marketplace</div><h3>Alibaba.com</h3><p>Explore wholesale suppliers, manufacturers and business sourcing opportunities.</p><a class="btn btn-light" href="https://www.alibaba.com/" target="_blank" rel="noopener noreferrer">Visit Alibaba.com ↗</a></div></article>
+   <article class="app-market-card"><div class="app-market-visual"><div class="app-market-logo">amazon<small>ONLINE MARKETPLACE</small></div></div><div class="app-market-body"><div class="app-market-label">Retail marketplace</div><h3>Amazon</h3><p>Discover a major online retail marketplace and its seller ecosystem.</p><a class="btn btn-light" href="https://www.amazon.com/" target="_blank" rel="noopener noreferrer">Visit Amazon ↗</a></div></article>
+   <article class="app-market-card"><div class="app-market-visual"><div class="app-market-logo">CJdropshipping<small>FULFILMENT & SOURCING</small></div></div><div class="app-market-body"><div class="app-market-label">Dropshipping services</div><h3>CJdropshipping</h3><p>Learn about product sourcing, order fulfilment and ecommerce integrations.</p><a class="btn btn-light" href="https://cjdropshipping.com/" target="_blank" rel="noopener noreferrer">Visit CJdropshipping ↗</a></div></article>
+   <article class="app-market-card"><div class="app-market-visual"><div class="app-market-logo">AliExpress<small>GLOBAL SHOPPING</small></div></div><div class="app-market-body"><div class="app-market-label">Online marketplace</div><h3>AliExpress</h3><p>Browse a global marketplace featuring products from sellers across many categories.</p><a class="btn btn-light" href="https://www.aliexpress.com/" target="_blank" rel="noopener noreferrer">Visit AliExpress ↗</a></div></article>
+  </div>
+  <div class="app-submit">
+   <div><div class="eyebrow">For app owners and developers</div><h3>Advertise your app on AmatexGlobal</h3><p>Submit your app name, official website and a short description for directory review. Approved listings can be featured with a logo, category, description and link to the app owner's website.</p></div>
+   <form class="app-submit-form" onsubmit="submitAppListing(event)">
+    <input required name="appName" placeholder="App or company name">
+    <input required name="appUrl" type="url" placeholder="Official website URL">
+    <select required name="appCategory"><option value="">Choose a category</option><option>Marketplace</option><option>Supplier and sourcing</option><option>Dropshipping and fulfilment</option><option>Business software</option><option>Marketing and productivity</option><option>Other</option></select>
+    <textarea required name="appDescription" placeholder="Briefly describe your app"></textarea>
+    <button class="btn btn-primary" type="submit">Submit app for review</button>
+    <small style="color:#64748b">Preview form only. Submissions are not stored or sent yet.</small>
+   </form>
+  </div>
+  <p class="app-market-note">Third-party names and trademarks belong to their respective owners. These are independent directory references, not endorsements or claims of partnership. Paid promotion and affiliate relationships will be clearly labelled if introduced. AmatexGlobal does not control third-party products, prices, fulfilment or service terms.</p>
+ </div>
+</section>
 
 <section id="business-suite" class="platform-suite">
  <div class="container">
@@ -685,6 +740,13 @@ function askAI(event){
  else if(q.includes("seller"))answer="Our Seller Marketplace is planned to help businesses present products and manage orders.";
  message.textContent="You asked: "+input.value+"\n\n"+answer;
  input.value="";
+}
+function submitAppListing(event){
+ event.preventDefault();
+ const form=event.target;
+ const app=form.elements.appName.value.trim();
+ showToast("Thank you. "+app+" listing is a preview; secure submission and review are not connected yet.");
+ form.reset();
 }
 function setInquiry(service){
  const subject=document.getElementById("contactSubject");
