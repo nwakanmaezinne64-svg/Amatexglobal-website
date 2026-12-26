@@ -349,6 +349,32 @@ footer a:hover{color:white}
 @media(max-width:800px){.ama-hero{grid-template-columns:1fr}.ama-capabilities{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.ama-tools{grid-template-columns:1fr}.ama-capabilities{grid-template-columns:1fr 1fr}}
 
+
+/* Collaborators, team and tourism sections */
+.directory-section{background:#f4f8ff}
+.directory-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.directory-tools input,.directory-tools select{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);min-width:190px}
+.directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.directory-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.directory-icon{width:46px;height:46px;border-radius:13px;background:#eaf2ff;display:grid;place-items:center;font-size:23px;margin-bottom:12px}
+.directory-card h3{color:var(--navy);margin-bottom:6px}
+.directory-card p{color:var(--muted);font-size:13px}
+.directory-meta{font-size:11px;color:var(--blue);font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.directory-count{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#071b38;color:#fff;border-radius:15px;padding:17px 20px;margin:18px 0}
+.directory-count strong{font-size:22px}
+.team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.team-card{text-align:center;background:#fff;border:1px solid var(--border);border-radius:15px;padding:20px}
+.team-avatar{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#1264e8,#071b38);color:white;font-size:23px;font-weight:800;margin:0 auto 12px}
+.tourism-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tourism-card{overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.tourism-art{height:130px;display:grid;place-items:center;background:linear-gradient(135deg,#dcecff,#9fc5f7);font-size:48px}
+.tourism-copy{padding:18px}
+.tourism-copy h3{color:var(--navy);margin-bottom:5px}
+.tourism-copy p{font-size:13px;color:var(--muted)}
+.section-intro-note{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:850px){.directory-grid,.tourism-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.directory-grid,.tourism-grid,.team-grid{grid-template-columns:1fr}.directory-tools input,.directory-tools select{width:100%}}
+
 </style>
 </head>
 <body>
@@ -357,7 +383,7 @@ footer a:hover{color:white}
  <div class="container nav">
   <a class="logo" href="#home">AMATEX<span>GLOBAL</span></a>
   <nav class="navlinks" id="navlinks">
-   <a href="#home">Home</a><a href="#ama">AMA AI</a><a href="#store">Store</a><a href="#services">Services</a>
+   <a href="#home">Home</a><a href="#ama">AMA AI</a><a href="#collaborators">Collaborators</a><a href="#team">Our Team</a><a href="#tourism">Tourism Centre</a><a href="#store">Store</a><a href="#services">Services</a>
    <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#app-market">App Directory</a><a href="#supplier-import">Supplier Import</a><a href="#loyalty">Loyalty</a><a href="#affiliate">Affiliate</a><a href="#publications">Publications</a><a href="#academy">Academy</a><a href="#loyalty">Loyalty programme</a><a href="#affiliate">Affiliate programme</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
   </nav>
   <div class="nav-actions">
@@ -434,6 +460,53 @@ Your preview will appear here after you describe your project and select “Crea
  </div>
 </section>
 
+
+
+<section id="collaborators" class="store-section directory-section">
+ <div class="container">
+  <div class="section-head"><div class="eyebrow">Work together globally</div><h2>AmatexGlobal Collaborators Hub</h2><p>A place for organisations, creative contributors, technology partners and community initiatives to discover opportunities to work together.</p></div>
+  <div class="directory-count"><div><strong>1,000</strong><div>planned collaborator spaces</div></div><div>Designed to grow as verified profiles are added.</div></div>
+  <div class="directory-tools">
+   <input id="collaboratorSearch" type="search" placeholder="Search collaboration areas" aria-label="Search collaboration areas">
+   <select id="collaboratorType" aria-label="Filter collaboration areas"><option value="all">All collaboration areas</option><option value="technology">Technology</option><option value="creative">Creative</option><option value="community">Community</option><option value="business">Business</option></select>
+  </div>
+  <div class="directory-grid" id="collaboratorGrid">
+   <article class="directory-card" data-kind="technology"><div class="directory-icon">💻</div><div class="directory-meta">Technology</div><h3>Technology Partners</h3><p>Explore opportunities in software, digital services, product design and responsible innovation.</p></article>
+   <article class="directory-card" data-kind="creative"><div class="directory-icon">🎨</div><div class="directory-meta">Creative</div><h3>Creative Collaborators</h3><p>Connect around design, photography, video, writing and creative projects.</p></article>
+   <article class="directory-card" data-kind="community"><div class="directory-icon">🤝</div><div class="directory-meta">Community</div><h3>Community Organisations</h3><p>Highlight education, culture, skills development and community-support initiatives.</p></article>
+   <article class="directory-card" data-kind="business"><div class="directory-icon">🌍</div><div class="directory-meta">Business</div><h3>Business Collaborators</h3><p>Explore professional partnerships, supplier relationships and business development.</p></article>
+   <article class="directory-card" data-kind="technology"><div class="directory-icon">🧠</div><div class="directory-meta">Technology</div><h3>Research & Innovation</h3><p>Share ideas and explore responsible research, learning and technology projects.</p></article>
+   <article class="directory-card" data-kind="creative"><div class="directory-icon">📣</div><div class="directory-meta">Creative</div><h3>Media & Communications</h3><p>Work together on storytelling, educational media and public information campaigns.</p></article>
+  </div>
+  <p class="section-intro-note">The 1,000-space capacity is a planned directory limit, not 1,000 active registered profiles. These are example categories; profile registration and secure database storage still need to be connected.</p>
+ </div>
+</section>
+<section id="team" class="store-section">
+ <div class="container">
+  <div class="section-head"><div class="eyebrow">People behind the mission</div><h2>Meet the AmatexGlobal Team</h2><p>A clear team structure helps visitors understand the responsibilities that support the platform.</p></div>
+  <div class="team-grid">
+   <article class="team-card"><div class="team-avatar">L</div><h3>Leadership</h3><p>Direction, strategy and organisational coordination.</p></article>
+   <article class="team-card"><div class="team-avatar">T</div><h3>Technology</h3><p>Website development, platform operations and digital systems.</p></article>
+   <article class="team-card"><div class="team-avatar">C</div><h3>Community</h3><p>Collaborator relations, learning and community programmes.</p></article>
+   <article class="team-card"><div class="team-avatar">S</div><h3>Support</h3><p>Customer assistance, enquiries and service coordination.</p></article>
+  </div>
+  <p class="section-intro-note">These are team departments, not named or verified staff profiles. Individual biographies and photographs can be added when approved details are available.</p>
+ </div>
+</section>
+<section id="tourism" class="store-section directory-section">
+ <div class="container">
+  <div class="section-head"><div class="eyebrow">Discover places and cultures</div><h2>AmatexGlobal Tourism Centre</h2><p>Explore destinations, heritage, nature and local experiences. This centre is designed as a starting point for destination guides and tourism partnerships.</p></div>
+  <div class="tourism-grid">
+   <article class="tourism-card"><div class="tourism-art">🏙️</div><div class="tourism-copy"><div class="directory-meta">Nigeria</div><h3>Lagos & Coastal Experiences</h3><p>Discover city culture, arts, food traditions and coastal destinations.</p></div></article>
+   <article class="tourism-card"><div class="tourism-art">🌿</div><div class="tourism-copy"><div class="directory-meta">Nigeria</div><h3>Nature & Heritage</h3><p>Explore nature-focused travel ideas, cultural heritage and regional attractions.</p></div></article>
+   <article class="tourism-card"><div class="tourism-art">🏛️</div><div class="tourism-copy"><div class="directory-meta">Libya</div><h3>History & Mediterranean Culture</h3><p>Discover historic places, architecture, local culture and coastal heritage.</p></div></article>
+   <article class="tourism-card"><div class="tourism-art">🏜️</div><div class="tourism-copy"><div class="directory-meta">North Africa</div><h3>Desert Landscapes</h3><p>Learn about desert environments, regional traditions and responsible travel.</p></div></article>
+   <article class="tourism-card"><div class="tourism-art">🦁</div><div class="tourism-copy"><div class="directory-meta">Africa</div><h3>Wildlife & Nature</h3><p>Find inspiration for nature, conservation and wildlife-focused journeys.</p></div></article>
+   <article class="tourism-card"><div class="tourism-art">🎭</div><div class="tourism-copy"><div class="directory-meta">Global</div><h3>Culture & Festivals</h3><p>Celebrate local arts, cultural events, food and community traditions.</p></div></article>
+  </div>
+  <p class="section-intro-note">Destination cards are introductory content, not live tour listings. Verify current travel advice, entry rules, availability and local safety information before planning a trip.</p>
+ </div>
+</section>
 
 <div class="trust"><div class="container trust-row"><span>GLOBAL COMMERCE</span><span>SMART TECHNOLOGY</span><span>DIGITAL LEARNING</span><span>CREATOR ECONOMY</span><span>INNOVATION</span></div></div>
 
@@ -1054,6 +1127,25 @@ refreshMember();
   output.textContent='YOUR IDEA\n'+idea+'\n\nAMA STARTER PLAN\n'+plans[selected]+'\n\nNEXT STEP\nConnect the AMA AI engine to turn this brief into editable project files and previews.';
   status.textContent='Your local project brief preview is ready. Nothing has been published or sent.';
  });
+})();
+
+
+/* Collaborator directory filters */
+(function(){
+ const search=document.getElementById('collaboratorSearch');
+ const type=document.getElementById('collaboratorType');
+ const grid=document.getElementById('collaboratorGrid');
+ if(!search||!type||!grid)return;
+ function filter(){
+  const q=search.value.trim().toLowerCase();
+  grid.querySelectorAll('.directory-card').forEach(card=>{
+   const matchesType=type.value==='all'||card.dataset.kind===type.value;
+   const matchesText=card.textContent.toLowerCase().includes(q);
+   card.hidden=!(matchesType&&matchesText);
+  });
+ }
+ search.addEventListener('input',filter);
+ type.addEventListener('change',filter);
 })();
 
 </script>
