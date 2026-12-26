@@ -375,6 +375,33 @@ footer a:hover{color:white}
 @media(max-width:850px){.directory-grid,.tourism-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.directory-grid,.tourism-grid,.team-grid{grid-template-columns:1fr}.directory-tools input,.directory-tools select{width:100%}}
 
+
+/* Bottom notice and inbox centre */
+.notice-launcher{position:fixed;right:20px;bottom:20px;z-index:180;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;background:var(--blue);color:#fff;padding:13px 18px;font-weight:800;font-size:13px;box-shadow:0 12px 32px #071b3840}
+.notice-launcher:hover{background:#084fc1;transform:translateY(-2px)}
+.notice-bubble{position:absolute;right:7px;top:-5px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border-radius:20px;background:#ef4444;color:#fff;font-size:10px;border:2px solid #fff}
+.notice-panel{position:fixed;right:20px;bottom:78px;width:min(390px,calc(100vw - 28px));max-height:min(570px,calc(100vh - 115px));overflow:hidden;display:none;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:18px;z-index:181;box-shadow:0 20px 65px #071b3830}
+.notice-panel.open{display:flex}
+.notice-panel-head{display:flex;justify-content:space-between;align-items:center;padding:17px 18px;background:var(--navy);color:#fff}
+.notice-panel-head h3{font-size:16px}
+.notice-panel-head p{font-size:11px;color:#c8d8ef}
+.notice-tabs{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.notice-tab{flex:1;border:1px solid var(--border);background:#f5f8fd;color:#53657e;border-radius:9px;padding:9px;font-size:12px;font-weight:800}
+.notice-tab.active{background:#eaf2ff;color:var(--blue);border-color:#b9d4ff}
+.notice-list{padding:7px 14px 14px;overflow:auto}
+.notice-entry{padding:13px 4px;border-bottom:1px solid var(--border)}
+.notice-entry:last-child{border-bottom:0}
+.notice-entry-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.notice-entry strong{font-size:13px;color:var(--navy)}
+.notice-entry time{font-size:10px;color:var(--muted)}
+.notice-entry p{font-size:12px;color:#52647c;margin-top:5px;line-height:1.5}
+.notice-label{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--blue);background:#edf4ff;border-radius:20px;padding:3px 7px;margin-bottom:6px}
+.notice-empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:12px}
+.notice-panel-foot{border-top:1px solid var(--border);padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.notice-panel-foot small{font-size:10px;color:var(--muted)}
+.notice-panel-foot button{border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:800}
+@media(max-width:560px){.notice-launcher{right:13px;bottom:13px;padding:12px 15px}.notice-panel{right:10px;bottom:68px;width:calc(100vw - 20px)}}
+
 </style>
 </head>
 <body>
@@ -875,6 +902,17 @@ Your preview will appear here after you describe your project and select “Crea
  <div class="cart-total"><div style="display:flex;justify-content:space-between"><span>Subtotal</span><strong id="cartTotal">$0.00</strong></div><p style="font-size:10px;color:#64748b;margin:7px 0 13px">Shipping, taxes and final payment will be calculated when checkout is connected.</p><button class="btn btn-primary" style="width:100%" onclick="checkoutNotice()">Continue to checkout</button></div>
 </aside>
 <div class="toast" id="toast"></div>
+
+<button class="notice-launcher" id="noticeLauncher" type="button" aria-controls="noticePanel" aria-expanded="false" onclick="toggleNoticePanel()">
+ <span aria-hidden="true">🔔</span> Notices & Inbox <span class="notice-bubble" id="noticeUnreadCount" hidden>1</span>
+</button>
+<aside class="notice-panel" id="noticePanel" role="dialog" aria-modal="false" aria-labelledby="noticePanelTitle">
+ <div class="notice-panel-head"><div><h3 id="noticePanelTitle">AmatexGlobal Updates</h3><p>Notices and messages</p></div><button class="close" type="button" onclick="toggleNoticePanel(false)" aria-label="Close notices">✕</button></div>
+ <div class="notice-tabs"><button class="notice-tab active" id="noticeTabNotices" type="button" onclick="showNoticeTab('notices')">Notices</button><button class="notice-tab" id="noticeTabInbox" type="button" onclick="showNoticeTab('inbox')">Inbox</button></div>
+ <div class="notice-list" id="noticeList" aria-live="polite"></div>
+ <div class="notice-panel-foot"><small id="noticeFootnote">Updates saved on this device.</small><button type="button" onclick="markNoticeItemsRead()">Mark all read</button></div>
+</aside>
+
 <div class="checkout-panel" id="checkoutPanel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
  <div class="checkout-card">
   <div class="checkout-head"><div><div class="eyebrow" style="color:#1264e8">ORDER REVIEW</div><h2 id="checkoutTitle">Your order summary</h2></div><button class="close" type="button" onclick="closeCheckout()" aria-label="Close order summary">✕</button></div>
@@ -1167,6 +1205,47 @@ refreshMember();
  search.addEventListener('input',filter);
  type.addEventListener('change',filter);
 })();
+
+
+/* Notice centre: local-device preview; server inbox delivery is not connected. */
+const noticeItems = [
+ {id:"welcome-2026",kind:"notice",label:"Official notice",title:"Welcome to AmatexGlobal",body:"Welcome to AmatexGlobal. Explore our marketplace, services, learning resources and platform updates. New features will be announced here.",date:"26 Dec 2026"},
+ {id:"inbox-welcome-2026",kind:"inbox",label:"Inbox message",title:"Your AmatexGlobal inbox is ready",body:"This inbox preview is available on this device. Personal messages and replies will appear here after the secure member messaging service is connected.",date:"26 Dec 2026"}
+];
+let noticeTab="notices";
+function readNoticeState(){
+ try{return JSON.parse(localStorage.getItem("amatex_notice_read_v1")||"[]")}catch{return []}
+}
+function writeNoticeState(ids){
+ try{localStorage.setItem("amatex_notice_read_v1",JSON.stringify(ids))}catch{}
+}
+function renderNoticeCentre(){
+ const read=readNoticeState();
+ const unread=noticeItems.filter(item=>!read.includes(item.id)).length;
+ const bubble=document.getElementById("noticeUnreadCount");
+ bubble.textContent=String(unread);bubble.hidden=unread===0;
+ const list=document.getElementById("noticeList");
+ const items=noticeItems.filter(item=>item.kind===noticeTab);
+ document.getElementById("noticeTabNotices").classList.toggle("active",noticeTab==="notices");
+ document.getElementById("noticeTabInbox").classList.toggle("active",noticeTab==="inbox");
+ if(!items.length){list.innerHTML='<div class="notice-empty">There are no messages here yet.</div>';return}
+ list.innerHTML=items.map(item=>{
+  const isRead=read.includes(item.id);
+  return '<article class="notice-entry"><div class="notice-label">'+item.label+'</div><div class="notice-entry-top"><strong>'+item.title+'</strong><time>'+item.date+'</time></div><p>'+item.body+'</p><div style="margin-top:8px"><small style="font-size:10px;color:'+(isRead?'#64748b':'#1264e8')+'">'+(isRead?'Read':'Unread')+'</small> '+(isRead?'':'<button type="button" style="border:0;background:transparent;color:#1264e8;font-size:10px;font-weight:800;margin-left:8px" onclick="markNoticeRead(\''+item.id+'\')">Mark as read</button>')+'</div></article>';
+ }).join("");
+ document.getElementById("noticeFootnote").textContent="Read status is saved in this browser only.";
+}
+function toggleNoticePanel(force){
+ const panel=document.getElementById("noticePanel");
+ const open=typeof force==="boolean"?force:!panel.classList.contains("open");
+ panel.classList.toggle("open",open);
+ document.getElementById("noticeLauncher").setAttribute("aria-expanded",String(open));
+ if(open)renderNoticeCentre();
+}
+function showNoticeTab(tab){noticeTab=tab;renderNoticeCentre()}
+function markNoticeRead(id){writeNoticeState([...new Set([...readNoticeState(),id])]);renderNoticeCentre()}
+function markNoticeItemsRead(){writeNoticeState([...new Set([...readNoticeState(),...noticeItems.map(item=>item.id)])]);renderNoticeCentre();showToast("All notices and inbox previews marked as read.");}
+renderNoticeCentre();
 
 </script>
 </body>
