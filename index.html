@@ -155,6 +155,17 @@ footer a:hover{color:white}
 .overlay.show{display:block}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:12px 20px;border-radius:10px;z-index:120;font-size:12px;display:none}
 .toast.show{display:block}
+/* Non-payment order review */
+.checkout-panel{display:none;position:fixed;inset:0;z-index:160;background:#06162dcc;padding:18px;overflow:auto;align-items:center;justify-content:center}
+.checkout-panel.open{display:flex}
+.checkout-card{width:min(620px,100%);background:#fff;border-radius:20px;padding:25px;box-shadow:0 25px 70px #00102c55}
+.checkout-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.checkout-lines{border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:16px 0;padding:8px 0;max-height:260px;overflow:auto}
+.checkout-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:13px}
+.checkout-total{display:flex;justify-content:space-between;font-weight:900;color:var(--blue);font-size:20px}
+.checkout-note{background:#fff7e6;border:1px solid #f4d79a;color:#78520b;border-radius:10px;padding:12px;font-size:12px;margin:15px 0}
+@media(max-width:560px){.checkout-card{padding:20px 16px}}
+
 
 /* Member account interface */
 .account-link{border:1px solid var(--border);background:#fff;color:var(--navy);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800}
@@ -389,6 +400,17 @@ footer a:hover{color:white}
  <div class="cart-total"><div style="display:flex;justify-content:space-between"><span>Subtotal</span><strong id="cartTotal">$0.00</strong></div><p style="font-size:10px;color:#64748b;margin:7px 0 13px">Shipping, taxes and final payment will be calculated when checkout is connected.</p><button class="btn btn-primary" style="width:100%" onclick="checkoutNotice()">Continue to checkout</button></div>
 </aside>
 <div class="toast" id="toast"></div>
+<div class="checkout-panel" id="checkoutPanel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+ <div class="checkout-card">
+  <div class="checkout-head"><div><div class="eyebrow" style="color:#1264e8">ORDER REVIEW</div><h2 id="checkoutTitle">Your order summary</h2></div><button class="close" type="button" onclick="closeCheckout()" aria-label="Close order summary">✕</button></div>
+  <p style="font-size:13px;color:#64748b">Review the items and estimated subtotal in your cart.</p>
+  <div class="checkout-lines" id="checkoutLines"></div>
+  <div class="checkout-total"><span>Estimated subtotal</span><span id="checkoutSubtotal">$0.00</span></div>
+  <div class="checkout-note">This is an order-review preview only. No payment is collected, no order is submitted, and shipping or taxes are not calculated.</div>
+  <button class="btn btn-light" style="width:100%" type="button" onclick="closeCheckout()">Return to shopping</button>
+ </div>
+</div>
+
 
 <script>
 const products = [
@@ -517,7 +539,20 @@ function showToast(message){
  const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");
  setTimeout(()=>t.classList.remove("show"),2300);
 }
-function checkoutNotice(){showToast("Online checkout is not connected yet.")}
+function checkoutNotice(){
+ const panel=document.getElementById("checkoutPanel");
+ const lines=document.getElementById("checkoutLines");
+ const items=Object.entries(cart).filter(([id,qty])=>qty>0);
+ if(!items.length){showToast("Your cart is empty.");return}
+ lines.innerHTML=items.map(([id,qty])=>{
+  const p=products.find(x=>x.id===Number(id));
+  return `<div class="checkout-line"><span>${p.name} × ${qty}</span><strong>${(p.price*qty).toFixed(2)}</strong></div>`;
+ }).join("");
+ const total=items.reduce((sum,[id,qty])=>sum+products.find(p=>p.id===Number(id)).price*qty,0);
+ document.getElementById("checkoutSubtotal").textContent="$"+total.toFixed(2);
+ panel.classList.add("open");document.body.style.overflow="hidden";
+}
+function closeCheckout(){document.getElementById("checkoutPanel").classList.remove("open");document.body.style.overflow=""}
 function askAI(event){
  event.preventDefault();
  const input=document.getElementById("aiInput");
