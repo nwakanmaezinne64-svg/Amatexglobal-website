@@ -247,6 +247,30 @@ footer a:hover{color:white}
 .suite-card-body p{min-height:62px}
 .suite-tag{margin-top:8px}
 
+
+/* Customer website builder preview */
+.builder-section{background:#f4f8ff}
+.builder-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:22px;align-items:start}
+.builder-card,.builder-preview-card,.plan-card{background:#fff;border:1px solid var(--border);border-radius:17px;padding:22px;box-shadow:var(--shadow)}
+.builder-card h3,.builder-preview-card h3{color:var(--navy);font-size:18px;margin-bottom:7px}
+.builder-card p,.builder-preview-card p{color:var(--muted);font-size:12px}
+.builder-fields{display:grid;gap:12px;margin-top:16px}
+.builder-fields label{font-size:11px;font-weight:800;color:#40536d;display:grid;gap:5px}
+.builder-fields input,.builder-fields textarea,.builder-fields select{width:100%;border:1px solid var(--border);border-radius:9px;padding:11px;color:var(--text);background:white}
+.builder-fields textarea{min-height:76px;resize:vertical}
+.builder-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.builder-preview{width:100%;height:370px;border:1px solid var(--border);border-radius:12px;background:#fff;margin-top:13px}
+.builder-hint{font-size:11px;color:var(--muted);margin-top:10px}
+.builder-status{font-size:12px;color:#17633b;margin-top:10px;min-height:18px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan-card h3{font-size:18px;color:var(--navy)}
+.plan-price{font-size:26px;font-weight:900;color:var(--blue);margin:8px 0}
+.plan-card ul{padding-left:18px;color:var(--muted);font-size:12px;line-height:2.1;margin:13px 0 17px}
+.plan-card.featured{border:2px solid var(--blue);position:relative}
+.plan-label{display:inline-block;background:#eaf2ff;color:var(--blue);font-size:10px;font-weight:900;padding:5px 9px;border-radius:20px;margin-bottom:10px}
+.plan-disabled{width:100%;opacity:.75;cursor:not-allowed}
+@media(max-width:800px){.builder-grid,.plan-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -255,7 +279,7 @@ footer a:hover{color:white}
  <div class="container nav">
   <a class="logo" href="#home">AMATEX<span>GLOBAL</span></a>
   <nav class="navlinks" id="navlinks">
-   <a href="#home">Home</a><a href="#store">Store</a><a href="#services">Services</a>
+   <a href="#home">Home</a><a href="#websiteBuilder">Create a Website</a><a href="#store">Store</a><a href="#services">Services</a>
    <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#academy">Academy</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
   </nav>
   <div class="nav-actions">
@@ -476,6 +500,73 @@ footer a:hover{color:white}
 
 <div class="newsletter"><div class="container newsletter-row"><div><h2>Stay connected with AmatexGlobal</h2><p>Receive updates about our products, services and digital platforms.</p></div><form class="newsletter-form" onsubmit="demoForm(event,'Newsletter')"><input type="email" placeholder="Your email address" required><button class="btn btn-primary">Subscribe</button></form></div></div>
 </main>
+
+
+<section class="builder-section" id="websiteBuilder">
+ <div class="container">
+  <div class="section-head">
+   <div class="eyebrow">AMATEXGLOBAL WEBSITE STUDIO</div>
+   <h2>Create your own website</h2>
+   <p>Choose a starting design, add your brand details and preview a website draft. Start with the free tools and explore optional advanced features.</p>
+  </div>
+  <div class="builder-grid">
+   <div class="builder-card">
+    <h3>Website setup</h3>
+    <p>Make a simple preview of your website. Your draft stays in this browser for now.</p>
+    <div class="builder-fields">
+     <label>Choose a template
+      <select id="siteTemplate"><option value="business">Business & Services</option><option value="portfolio">Creative Portfolio</option><option value="store">Online Store</option></select>
+     </label>
+     <label>Website / business name<input id="siteName" maxlength="60" value="My New Website" placeholder="Enter your website name"></label>
+     <label>Headline<input id="siteHeadline" maxlength="100" value="Bring your ideas to life" placeholder="A short headline"></label>
+     <label>About your website<textarea id="siteAbout" maxlength="350" placeholder="Describe your business, project or idea">A modern online home for my business, services and ideas.</textarea></label>
+     <label>Brand colour<select id="siteColour"><option value="#1264e8">Amatex Blue</option><option value="#087f68">Emerald</option><option value="#6d42c7">Violet</option><option value="#c05b26">Warm Orange</option></select></label>
+    </div>
+    <div class="builder-actions">
+     <button class="btn btn-primary" type="button" onclick="previewCustomerSite()">Update preview</button>
+     <button class="btn btn-light" type="button" onclick="saveCustomerDraft()">Save draft</button>
+    </div>
+    <div class="builder-status" id="builderStatus" role="status" aria-live="polite"></div>
+    <p class="builder-hint">Preview only: this starter does not publish a public website or create a hosted customer account yet.</p>
+   </div>
+   <div class="builder-preview-card">
+    <h3>Live website preview</h3>
+    <p>Your design preview updates when you select “Update preview”.</p>
+    <iframe class="builder-preview" id="customerSitePreview" title="Your website preview" sandbox=""></iframe>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="websitePlans">
+ <div class="container">
+  <div class="section-head">
+   <div class="eyebrow">SIMPLE FEATURE LEVELS</div>
+   <h2>Choose the features you need</h2>
+   <p>Begin with essential website tools. Advanced capabilities can be offered as optional premium upgrades.</p>
+  </div>
+  <div class="plan-grid">
+   <article class="plan-card">
+    <span class="plan-label">GET STARTED</span><h3>Free</h3><div class="plan-price">$0</div>
+    <p>For trying out a website idea.</p>
+    <ul><li>Starter templates</li><li>Basic text and colour editing</li><li>Website preview</li><li>One saved local draft</li></ul>
+    <button class="btn btn-light" type="button" onclick="document.getElementById('websiteBuilder').scrollIntoView({behavior:'smooth'})">Start creating</button>
+   </article>
+   <article class="plan-card featured">
+    <span class="plan-label">ADVANCED FEATURES</span><h3>Premium</h3><div class="plan-price">Coming soon</div>
+    <p>For growing brands and businesses.</p>
+    <ul><li>Premium template library</li><li>Custom domain connection tools</li><li>Advanced page sections</li><li>Expanded media library</li><li>Website analytics dashboard</li></ul>
+    <button class="btn btn-primary plan-disabled" type="button" disabled>Purchases not enabled</button>
+   </article>
+   <article class="plan-card">
+    <span class="plan-label">BUSINESS</span><h3>Business Plus</h3><div class="plan-price">Coming soon</div>
+    <p>For teams managing multiple projects.</p>
+    <ul><li>Multiple website workspaces</li><li>Team collaboration tools</li><li>Advanced forms and integrations</li><li>Priority support features</li><li>Expanded reporting</li></ul>
+    <button class="btn btn-light plan-disabled" type="button" disabled>Purchases not enabled</button>
+   </article>
+  </div>
+  <p class="builder-hint" style="text-align:center;margin-top:16px">Premium plans are feature previews only. No subscription, payment or purchase is currently available.</p>
+ </div>
+</section>
 
 <footer>
  <div class="container">
@@ -699,6 +790,31 @@ document.getElementById("year").textContent=new Date().getFullYear();
 renderProducts();
 updateCart();
 refreshMember();
+
+function previewCustomerSite(){
+ const name=document.getElementById("siteName").value.trim()||"My New Website";
+ const headline=document.getElementById("siteHeadline").value.trim()||"Bring your ideas to life";
+ const about=document.getElementById("siteAbout").value.trim()||"Welcome to my website.";
+ const template=document.getElementById("siteTemplate").value;
+ const colour=document.getElementById("siteColour").value;
+ const safe=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const label=template==="store"?"Explore our collection":template==="portfolio"?"Selected work":"Discover what we do";
+ const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#17243a;background:#f6f8fc}.nav{padding:18px 7%;background:white;font-weight:800}.hero{padding:55px 8%;background:'+colour+';color:white}.hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 12px}.hero p{max-width:650px;line-height:1.6}.content{padding:35px 8%}.tile{background:white;border-radius:14px;padding:22px;box-shadow:0 8px 25px #102a5012}</style></head><body><div class="nav">'+safe(name)+'</div><header class="hero"><h1>'+safe(headline)+'</h1><p>'+safe(about)+'</p></header><main class="content"><div class="tile"><h2>'+label+'</h2><p>This is a starter preview. Add your own pages, images and content as your website grows.</p></div></main></body></html>';
+ document.getElementById("customerSitePreview").srcdoc=doc;
+ document.getElementById("builderStatus").textContent="Preview updated. This is not a published website.";
+}
+function saveCustomerDraft(){
+ const draft={name:document.getElementById("siteName").value,headline:document.getElementById("siteHeadline").value,about:document.getElementById("siteAbout").value,template:document.getElementById("siteTemplate").value,colour:document.getElementById("siteColour").value};
+ try{localStorage.setItem("amatexglobal_site_builder_draft",JSON.stringify(draft));document.getElementById("builderStatus").textContent="Draft saved in this browser on this device."}
+ catch(e){document.getElementById("builderStatus").textContent="Could not save draft in this browser."}
+}
+function loadCustomerDraft(){
+ try{const d=JSON.parse(localStorage.getItem("amatexglobal_site_builder_draft")||"null");if(!d)return;for(const [key,id] of Object.entries({name:"siteName",headline:"siteHeadline",about:"siteAbout",template:"siteTemplate",colour:"siteColour"})){if(d[key]!==undefined)document.getElementById(id).value=d[key]}}
+ catch(e){}
+}
+
+loadCustomerDraft();
+previewCustomerSite();
 </script>
 </body>
 </html>
