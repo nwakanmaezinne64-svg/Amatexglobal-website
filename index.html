@@ -273,6 +273,23 @@ footer a:hover{color:white}
 @media(max-width:900px){.app-market-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.app-market-grid{grid-template-columns:1fr}.app-submit{grid-template-columns:1fr;padding:20px}}
 
+
+/* Loyalty and affiliate programme previews */
+.growth-programmes{background:#f3f7fd}
+.programme-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.programme-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:25px;box-shadow:0 8px 24px rgba(14,42,83,.05)}
+.programme-card h3{font-size:21px;color:var(--navy);margin:8px 0}
+.programme-card p{font-size:13px;color:var(--muted);margin:8px 0 15px}
+.points-display{display:flex;align-items:center;gap:15px;background:#edf4ff;border-radius:13px;padding:17px;margin:16px 0}
+.points-number{font-size:34px;font-weight:900;color:var(--blue);line-height:1}
+.reward-list{display:grid;gap:9px;margin:14px 0}
+.reward-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding:9px 0;font-size:12px}
+.programme-form{display:grid;gap:10px;margin-top:15px}
+.programme-form input,.programme-form select,.programme-form textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;background:white}
+.programme-note{font-size:11px!important;color:var(--muted)!important;background:#fff7e6;border:1px solid #f4d79a;border-radius:10px;padding:11px;margin-top:14px}
+.referral-preview{background:#f4f7fc;border:1px dashed #9bb9e8;border-radius:10px;padding:12px;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:700px){.programme-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -282,7 +299,7 @@ footer a:hover{color:white}
   <a class="logo" href="#home">AMATEX<span>GLOBAL</span></a>
   <nav class="navlinks" id="navlinks">
    <a href="#home">Home</a><a href="#store">Store</a><a href="#services">Services</a>
-   <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#app-market">App Directory</a><a href="#academy">Academy</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
+   <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#app-market">App Directory</a><a href="#loyalty">Loyalty</a><a href="#affiliate">Affiliate</a><a href="#academy">Academy</a><a href="#loyalty">Loyalty programme</a><a href="#affiliate">Affiliate programme</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
   </nav>
   <div class="nav-actions">
    <span class="member-greeting" id="memberGreeting" hidden></span>
@@ -497,6 +514,39 @@ footer a:hover{color:white}
    <div class="suite-benefit"><strong>Compute capacity</strong><span>Plan for growing site workloads</span></div>
   </div>
   <p class="suite-note">Feature availability depends on the final service setup, hosting capacity, third-party providers and applicable plan terms. Payment collection, memberships, ticket sales, bookings, referral tracking, domain offers, AI-credit allowances and transaction-fee terms are not active or guaranteed by this information page. Any live service must be separately configured, tested and verified before being advertised as available.</p>
+ </div>
+</section>
+
+
+<section class="growth-programmes" id="loyalty">
+ <div class="container">
+  <div class="section-head"><div class="eyebrow">AmatexGlobal Rewards</div><h2>Loyalty Programme</h2><p>A member rewards experience designed to recognise customer engagement.</p></div>
+  <div class="programme-grid">
+   <article class="programme-card">
+    <div class="feature-icon">⭐</div><h3>Member points overview</h3>
+    <p>Your rewards dashboard preview. Points shown here are examples only and are not earned, redeemable or stored.</p>
+    <div class="points-display"><div class="points-number">0</div><div><strong>Demo points</strong><br><small style="color:#64748b">Member rewards preview</small></div></div>
+    <div class="reward-list">
+     <div class="reward-row"><span>Welcome reward</span><strong>Coming soon</strong></div>
+     <div class="reward-row"><span>Shopping milestones</span><strong>Coming soon</strong></div>
+     <div class="reward-row"><span>Member benefits</span><strong>Coming soon</strong></div>
+    </div>
+    <button class="btn btn-primary" type="button" onclick="showToast('The loyalty programme is a preview and is not active yet.')">Explore rewards</button>
+   </article>
+   <article class="programme-card" id="affiliate">
+    <div class="feature-icon">🔗</div><h3>Affiliate & referral programme</h3>
+    <p>Learn about sharing AmatexGlobal and referring interested customers or business partners.</p>
+    <div class="app-market-label">Example referral link — not trackable</div>
+    <div class="referral-preview">https://amatexglobal-website.pages.dev/?ref=AMATEX-DEMO</div>
+    <form class="programme-form" onsubmit="submitAffiliatePreview(event)">
+     <input name="fullName" placeholder="Your name" maxlength="100" required>
+     <input name="email" type="email" placeholder="Email address" required>
+     <select name="interest" required><option value="">Select your interest</option><option>Sharing product information</option><option>Business partnership enquiry</option><option>Affiliate programme updates</option></select>
+     <button class="btn btn-primary" type="submit">Register interest</button>
+    </form>
+    <p class="programme-note">Preview only: this form does not transmit or store information. Referral tracking, approvals, commission terms and payouts are not active. Do not submit sensitive or payment information.</p>
+   </article>
+  </div>
  </div>
 </section>
 
@@ -747,6 +797,11 @@ function submitAppListing(event){
  const app=form.elements.appName.value.trim();
  showToast("Thank you. "+app+" listing is a preview; secure submission and review are not connected yet.");
  form.reset();
+}
+function submitAffiliatePreview(event){
+ event.preventDefault();
+ showToast("Thank you. Affiliate registration is a preview; no information has been submitted or stored.");
+ event.target.reset();
 }
 function setInquiry(service){
  const subject=document.getElementById("contactSubject");
