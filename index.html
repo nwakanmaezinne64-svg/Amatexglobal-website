@@ -290,6 +290,35 @@ footer a:hover{color:white}
 .referral-preview{background:#f4f7fc;border:1px dashed #9bb9e8;border-radius:10px;padding:12px;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:700px){.programme-grid{grid-template-columns:1fr}}
 
+
+/* Publications marketplace preview */
+.publications{background:#fff}
+.publication-tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+.publication-filter{border:1px solid var(--border);background:#fff;padding:9px 14px;border-radius:30px;font-size:11px;font-weight:800;color:#53657e}
+.publication-filter.active,.publication-filter:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.publication-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.publication-card{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(14,42,83,.06);display:flex;flex-direction:column}
+.publication-cover{height:190px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;color:white;background:linear-gradient(145deg,#08254e,#176be5)}
+.publication-cover.ebook{background:linear-gradient(145deg,#173c35,#35a17d)}
+.publication-cover.magazine{background:linear-gradient(145deg,#49275d,#a45bc7)}
+.publication-cover.news{background:linear-gradient(145deg,#4b3213,#c18a2e)}
+.publication-cover small{font-size:9px;letter-spacing:2px;font-weight:900}
+.publication-cover strong{font-size:22px;line-height:1.12;max-width:220px}
+.publication-body{padding:15px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.publication-body h3{font-size:15px;color:var(--navy)}
+.publication-body p{font-size:12px;color:var(--muted);margin:7px 0 13px;flex:1}
+.publication-meta{font-size:10px;color:var(--blue);font-weight:800;margin-bottom:10px}
+.publication-body button{width:100%}
+.publication-submit{margin-top:32px;background:#f3f7fd;border:1px solid var(--border);border-radius:18px;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+.publication-submit h3{font-size:22px;color:var(--navy);margin-bottom:8px}
+.publication-submit p{font-size:13px;color:var(--muted)}
+.publication-form{display:grid;gap:9px}
+.publication-form input,.publication-form select,.publication-form textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white}
+.publication-form textarea{min-height:72px}
+.publication-note{font-size:11px;color:var(--muted);margin-top:14px}
+@media(max-width:900px){.publication-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.publication-grid{grid-template-columns:1fr}.publication-submit{grid-template-columns:1fr;padding:19px}}
+
 </style>
 </head>
 <body>
@@ -299,7 +328,7 @@ footer a:hover{color:white}
   <a class="logo" href="#home">AMATEX<span>GLOBAL</span></a>
   <nav class="navlinks" id="navlinks">
    <a href="#home">Home</a><a href="#store">Store</a><a href="#services">Services</a>
-   <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#app-market">App Directory</a><a href="#loyalty">Loyalty</a><a href="#affiliate">Affiliate</a><a href="#academy">Academy</a><a href="#loyalty">Loyalty programme</a><a href="#affiliate">Affiliate programme</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
+   <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#app-market">App Directory</a><a href="#loyalty">Loyalty</a><a href="#affiliate">Affiliate</a><a href="#publications">Publications</a><a href="#academy">Academy</a><a href="#loyalty">Loyalty programme</a><a href="#affiliate">Affiliate programme</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
   </nav>
   <div class="nav-actions">
    <span class="member-greeting" id="memberGreeting" hidden></span>
@@ -550,6 +579,37 @@ footer a:hover{color:white}
  </div>
 </section>
 
+
+<section class="publications" id="publications">
+ <div class="container">
+  <div class="section-head"><div class="eyebrow">AmatexGlobal Publications</div><h2>Read. Learn. Publish. Discover.</h2><p>A digital marketplace concept for articles, independent blogs, ebooks, news and digital magazines from writers and publishers.</p></div>
+  <div class="publication-tools" aria-label="Publication categories">
+   <button class="publication-filter active" type="button" onclick="filterPublications('all',this)">All publications</button>
+   <button class="publication-filter" type="button" onclick="filterPublications('blog',this)">Blogs</button>
+   <button class="publication-filter" type="button" onclick="filterPublications('ebook',this)">Ebooks</button>
+   <button class="publication-filter" type="button" onclick="filterPublications('news',this)">News</button>
+   <button class="publication-filter" type="button" onclick="filterPublications('magazine',this)">Magazines</button>
+  </div>
+  <div class="publication-grid" id="publicationGrid">
+   <article class="publication-card" data-kind="blog"><div class="publication-cover"><small>AMATEXGLOBAL BLOG</small><strong>Ideas for a Changing Digital World</strong><small>ARTICLES & INSIGHTS</small></div><div class="publication-body"><div class="publication-meta">BLOG · SAMPLE</div><h3>Digital Business Insights</h3><p>Ideas and educational articles about technology, entrepreneurship and online business.</p><button class="btn btn-light" type="button" onclick="publicationPreview('Digital Business Insights')">Read preview</button></div></article>
+   <article class="publication-card" data-kind="ebook"><div class="publication-cover ebook"><small>AMATEXGLOBAL EBOOKS</small><strong>Start Your Digital Journey</strong><small>LEARNING EDITION</small></div><div class="publication-body"><div class="publication-meta">EBOOK · SAMPLE</div><h3>Digital Skills Starter Guide</h3><p>A sample ebook listing for practical digital learning and skill development.</p><button class="btn btn-light" type="button" onclick="publicationPreview('Digital Skills Starter Guide')">View book preview</button></div></article>
+   <article class="publication-card" data-kind="news"><div class="publication-cover news"><small>AMATEXGLOBAL NEWS</small><strong>World, Business & Technology</strong><small>NEWS DESK</small></div><div class="publication-body"><div class="publication-meta">NEWS · SAMPLE</div><h3>Global News & Updates</h3><p>A space for original news reports, explainers and updates from approved contributors.</p><button class="btn btn-light" type="button" onclick="publicationPreview('Global News & Updates')">Read news preview</button></div></article>
+   <article class="publication-card" data-kind="magazine"><div class="publication-cover magazine"><small>AMATEXGLOBAL MAGAZINE</small><strong>People. Ideas. Possibilities.</strong><small>ISSUE PREVIEW</small></div><div class="publication-body"><div class="publication-meta">MAGAZINE · SAMPLE</div><h3>AmatexGlobal Magazine</h3><p>A digital magazine concept featuring interviews, culture, innovation and business stories.</p><button class="btn btn-light" type="button" onclick="publicationPreview('AmatexGlobal Magazine')">View issue preview</button></div></article>
+  </div>
+  <div class="publication-submit">
+   <div><div class="eyebrow" style="color:#1264e8">For writers & publishers</div><h3>Publish your work on AmatexGlobal</h3><p>Writers, bloggers and publishers can register interest in listing original articles, ebooks, news features and magazines. Submissions would be reviewed for quality, ownership and publication rights.</p></div>
+   <form class="publication-form" onsubmit="submitPublicationPreview(event)">
+    <input name="publisher" placeholder="Writer or publisher name" maxlength="100" required>
+    <input name="email" type="email" placeholder="Contact email" required>
+    <select name="type" required><option value="">What would you like to publish?</option><option>Blog or article</option><option>Ebook</option><option>News publication</option><option>Digital magazine</option></select>
+    <textarea name="description" placeholder="Briefly describe your publication" maxlength="500" required></textarea>
+    <button class="btn btn-primary" type="submit">Submit publishing interest</button>
+   </form>
+  </div>
+  <p class="publication-note">Preview only: sample listings are not for sale. No purchases, downloads, subscriptions, commissions or publisher submissions are processed or stored. A secure publishing system, editorial review, copyright checks and adult-supervised payment setup would be required before commercial launch.</p>
+ </div>
+</section>
+
 <section id="academy">
  <div class="container">
   <div class="section-head"><div class="eyebrow">AmatexGlobal Academy</div><h2>Learn today. Build tomorrow.</h2><p>Digital learning designed to help people develop practical knowledge and skills.</p></div>
@@ -797,6 +857,21 @@ function submitAppListing(event){
  const app=form.elements.appName.value.trim();
  showToast("Thank you. "+app+" listing is a preview; secure submission and review are not connected yet.");
  form.reset();
+}
+function filterPublications(kind,button){
+ document.querySelectorAll(".publication-filter").forEach(item=>item.classList.remove("active"));
+ button.classList.add("active");
+ document.querySelectorAll("#publicationGrid .publication-card").forEach(card=>{
+  card.hidden=kind!=="all"&&card.dataset.kind!==kind;
+ });
+}
+function publicationPreview(title){
+ showToast(title+" is a sample listing. Full publication access is not active yet.");
+}
+function submitPublicationPreview(event){
+ event.preventDefault();
+ showToast("Thank you. Publisher registration is a preview; nothing has been sent or stored.");
+ event.target.reset();
 }
 function submitAffiliatePreview(event){
  event.preventDefault();
