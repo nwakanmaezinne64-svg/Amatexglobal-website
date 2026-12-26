@@ -155,6 +155,17 @@ footer a:hover{color:white}
 .overlay.show{display:block}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:12px 20px;border-radius:10px;z-index:120;font-size:12px;display:none}
 .toast.show{display:block}
+/* Non-payment order review */
+.checkout-panel{display:none;position:fixed;inset:0;z-index:160;background:#06162dcc;padding:18px;overflow:auto;align-items:center;justify-content:center}
+.checkout-panel.open{display:flex}
+.checkout-card{width:min(620px,100%);background:#fff;border-radius:20px;padding:25px;box-shadow:0 25px 70px #00102c55}
+.checkout-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.checkout-lines{border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:16px 0;padding:8px 0;max-height:260px;overflow:auto}
+.checkout-line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:13px}
+.checkout-total{display:flex;justify-content:space-between;font-weight:900;color:var(--blue);font-size:20px}
+.checkout-note{background:#fff7e6;border:1px solid #f4d79a;color:#78520b;border-radius:10px;padding:12px;font-size:12px;margin:15px 0}
+@media(max-width:560px){.checkout-card{padding:20px 16px}}
+
 
 /* Member account interface */
 .account-link{border:1px solid var(--border);background:#fff;color:var(--navy);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800}
@@ -202,6 +213,40 @@ footer a:hover{color:white}
  .newsletter-form{max-width:none;width:100%}
  .nav-actions .btn{display:none}
 }
+
+/* Business platform showcase */
+.platform-suite{background:linear-gradient(180deg,#f4f8ff 0%,#fff 100%)}
+.suite-heading{max-width:760px;margin:0 auto 34px;text-align:center}
+.suite-heading .eyebrow{color:var(--blue);font-weight:800;letter-spacing:1.5px;font-size:11px;text-transform:uppercase}
+.suite-heading h2{font-size:clamp(29px,4vw,42px);line-height:1.15;color:var(--navy);margin:10px 0}
+.suite-heading p{color:var(--muted)}
+.suite-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:28px}
+.suite-hero img{width:100%;height:300px;object-fit:cover}
+.suite-hero-copy{padding:30px}
+.suite-hero-copy h3{font-size:25px;color:var(--navy);line-height:1.2;margin-bottom:10px}
+.suite-hero-copy p{color:var(--muted);margin-bottom:18px}
+.suite-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.suite-card{background:#fff;border:1px solid var(--border);border-radius:17px;overflow:hidden;box-shadow:0 8px 25px rgba(14,42,83,.06);transition:transform .2s,box-shadow .2s}
+.suite-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.suite-card img{width:100%;height:165px;object-fit:cover;display:block}
+.suite-card-body{padding:18px}
+.suite-card h3{color:var(--navy);font-size:17px;margin-bottom:6px}
+.suite-card p{font-size:13px;color:var(--muted);min-height:62px}
+.suite-tag{display:inline-block;margin-top:12px;background:#edf4ff;color:var(--blue);font-size:10px;font-weight:800;padding:5px 9px;border-radius:20px}
+.suite-benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+.suite-benefit{background:#fff;border:1px solid var(--border);border-radius:13px;padding:16px;text-align:center}
+.suite-benefit strong{display:block;color:var(--navy);font-size:14px}
+.suite-benefit span{font-size:11px;color:var(--muted)}
+.suite-note{font-size:11px;color:var(--muted);text-align:center;max-width:900px;margin:20px auto 0}
+@media(max-width:900px){.suite-hero{grid-template-columns:1fr}.suite-hero img{height:240px}.suite-grid{grid-template-columns:repeat(2,1fr)}.suite-benefits{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.suite-grid{grid-template-columns:1fr}.suite-card img{height:190px}.suite-hero-copy{padding:22px}}
+
+
+.suite-action{margin:13px 0 2px;padding:9px 12px;font-size:11px}
+.suite-card-body{display:flex;flex-direction:column;align-items:flex-start}
+.suite-card-body p{min-height:62px}
+.suite-tag{margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -211,7 +256,7 @@ footer a:hover{color:white}
   <a class="logo" href="#home">AMATEX<span>GLOBAL</span></a>
   <nav class="navlinks" id="navlinks">
    <a href="#home">Home</a><a href="#store">Store</a><a href="#services">Services</a>
-   <a href="#platforms">Platforms</a><a href="#academy">Academy</a><a href="#about">About</a><a href="#contact">Contact</a>
+   <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#academy">Academy</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
   </nav>
   <div class="nav-actions">
    <span class="member-greeting" id="memberGreeting" hidden></span>
@@ -316,6 +361,90 @@ footer a:hover{color:white}
  </div>
 </section>
 
+
+<section id="enterprise" class="store-section">
+ <div class="container">
+  <div class="section-head">
+   <div class="eyebrow">Enterprise · Security · Education</div>
+   <h2>Support for organisations with bigger goals</h2>
+   <p>AmatexGlobal is developing an enterprise and institutional support pathway for organisations, large-scale digital projects, and educational institutions.</p>
+  </div>
+  <div class="features-grid">
+   <article class="feature"><div class="feature-icon">🏢</div><h3>Enterprise enquiries</h3><p>Discuss organisational requirements, partnership opportunities, project scope and service needs with the AmatexGlobal team.</p><a href="#contact">Contact the team →</a></article>
+   <article class="feature"><div class="feature-icon">📈</div><h3>Large-scale projects</h3><p>Start with discovery, requirements, architecture planning, delivery milestones, testing and ongoing support arrangements.</p><a href="#contact">Discuss a project →</a></article>
+   <article class="feature"><div class="feature-icon">🛡️</div><h3>Security coordination</h3><p>AmatexGlobal can coordinate security questions, review requests and assessment documentation for its own services as the relevant controls are established and verified.</p><a href="#security">View security approach →</a></article>
+   <article class="feature"><div class="feature-icon">🎓</div><h3>Schools & universities</h3><p>Explore potential education partnerships, digital skills programmes, learning resources and institution-led pilots.</p><a href="#contact">Education enquiries →</a></article>
+   <article class="feature"><div class="feature-icon">📋</div><h3>Security questionnaires</h3><p>Organisations can request information about data handling, access management, service providers, incident processes and applicable safeguards.</p><a href="#security">Assessment information →</a></article>
+   <article class="feature"><div class="feature-icon">🤝</div><h3>Partnership pathway</h3><p>Share your organisation's objectives and the team can review whether a collaboration or pilot is appropriate.</p><a href="#contact">Start an enquiry →</a></article>
+  </div>
+ </div>
+</section>
+
+<section id="security">
+ <div class="container">
+  <div class="section-head">
+   <div class="eyebrow">AmatexGlobal security</div>
+   <h2>Security is a responsibility we take seriously</h2>
+   <p>AmatexGlobal will manage security enquiries for its own services and work to document, verify and improve safeguards as each service is developed.</p>
+  </div>
+  <div class="community-grid">
+   <article class="community-card"><div class="feature-icon">🔐</div><h3>Data protection & access</h3><p>We aim to apply least-privilege access, secure account practices, appropriate data minimisation and documented retention rules. Specific controls must be confirmed for each service before they are represented as implemented.</p></article>
+   <article class="community-card"><div class="feature-icon">🧭</div><h3>Risk & security reviews</h3><p>Security reviews should identify the systems in scope, relevant risks, responsible owners, remediation actions and review dates. Independent assessments may be arranged where appropriate.</p></article>
+   <article class="community-card"><div class="feature-icon">🚨</div><h3>Incident handling</h3><p>Security concerns should be recorded, assessed, escalated to the responsible service owner and handled under a documented response process. Any required notifications depend on the facts and applicable law.</p></article>
+   <article class="community-card"><div class="feature-icon">📄</div><h3>Assessment requests</h3><p>Enterprise customers and institutions may request relevant policies, security summaries or questionnaire responses. We will only provide evidence that is current, applicable and verified.</p></article>
+  </div>
+  <p style="margin-top:20px;color:#64748b;font-size:12px;text-align:center">Transparency note: this page describes AmatexGlobal's intended security and support approach. It does not claim a certification, completed audit, compliance status, service-level agreement or security guarantee.</p>
+ </div>
+</section>
+
+<section class="community" id="education-partners">
+ <div class="container">
+  <div class="section-head"><div class="eyebrow">Education partnerships</div><h2>Digital opportunities for schools and universities</h2><p>AmatexGlobal welcomes enquiries about potential collaborations, subject to programme design, safeguarding, institutional requirements and available capacity.</p></div>
+  <div class="features-grid">
+   <article class="feature"><div class="feature-icon">💻</div><h3>Digital skills workshops</h3><p>Potential workshops covering digital literacy, online safety and practical technology skills.</p></article>
+   <article class="feature"><div class="feature-icon">📚</div><h3>Learning resources</h3><p>Explore structured learning materials and video-based educational resources.</p></article>
+   <article class="feature"><div class="feature-icon">🌱</div><h3>Institutional pilots</h3><p>Discuss a limited pilot with clear learning objectives, supervision and feedback measures.</p></article>
+  </div>
+ </div>
+</section>
+
+
+<section id="business-suite" class="platform-suite">
+ <div class="container">
+  <div class="suite-heading">
+   <div class="eyebrow">AmatexGlobal business ecosystem</div>
+   <h2>Everything your business needs to grow</h2>
+   <p>Explore connected digital tools for selling, bookings, learning, events, communities and services—all presented in one clear business ecosystem.</p>
+  </div>
+  <div class="suite-hero">
+   <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85" alt="A diverse team collaborating in a modern office" loading="lazy">
+   <div class="suite-hero-copy">
+    <h3>Build. Manage. Grow. Globally.</h3>
+    <p>Bring your products, services, programmes and community together with a flexible digital platform designed to support businesses at every stage.</p>
+    <a class="btn btn-primary" href="#contact">Talk to AmatexGlobal</a>
+   </div>
+  </div>
+  <div class="suite-grid">
+   <article class="suite-card"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80" alt="Online shopping and ecommerce" loading="lazy"><div class="suite-card-body"><h3>Complete Ecommerce</h3><p>Showcase products, organise catalogues, manage a shopping cart and prepare order enquiries through a streamlined storefront.</p><a class="btn btn-light suite-action" href="#contact" onclick="setInquiry('Ecommerce platform')">Enquire about this service</a><span class="suite-tag">STORES & MARKETPLACES</span></div></article>
+   <article class="suite-card"><img src="https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=900&q=80" alt="Calendar and scheduling" loading="lazy"><div class="suite-card-body"><h3>Bookings & Services</h3><p>Present services, appointment options, availability information and scheduling workflows for service-based businesses.</p><a class="btn btn-light suite-action" href="#contact" onclick="setInquiry('Bookings and services')">Enquire about this service</a><span class="suite-tag">BOOKINGS PLATFORM</span></div></article>
+   <article class="suite-card"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80" alt="Community gathering" loading="lazy"><div class="suite-card-body"><h3>Memberships & Packages</h3><p>Organise member areas, programme access, service packages and community benefits in one easy-to-understand experience.</p><a class="btn btn-light suite-action" href="#contact" onclick="setInquiry('Memberships and packages')">Enquire about this service</a><span class="suite-tag">MEMBER EXPERIENCES</span></div></article>
+   <article class="suite-card"><img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=900&q=80" alt="Conference event audience" loading="lazy"><div class="suite-card-body"><h3>Events & Tickets</h3><p>Promote conferences, workshops and community events with event information, registration enquiries and ticketing-ready layouts.</p><a class="btn btn-light suite-action" href="#contact" onclick="setInquiry('Events and tickets')">Enquire about this service</a><span class="suite-tag">EVENT MANAGEMENT</span></div></article>
+   <article class="suite-card"><img src="https://images.unsplash.com/photo-151632131 유?auto=format&fit=crop&w=900&q=80" alt="Online learning at a laptop" loading="lazy"><div class="suite-card-body"><h3>Online Programs</h3><p>Structure step-by-step courses, learning programmes, challenges and digital skills experiences for learners.</p><a class="btn btn-light suite-action" href="#contact" onclick="setInquiry('Online programs and courses')">Enquire about this service</a><span class="suite-tag">ACADEMY & LEARNING</span></div></article>
+   <article class="suite-card"><img src="https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=900&q=80" alt="Hands supporting a charitable cause" loading="lazy"><div class="suite-card-body"><h3>Donations & Fundraising</h3><p>Explain fundraising goals, share campaign updates and provide clear information for supporters and community partners.</p><a class="btn btn-light suite-action" href="#contact" onclick="setInquiry('Donations and fundraising')">Enquire about this service</a><span class="suite-tag">COMMUNITY IMPACT</span></div></article>
+   <article class="suite-card"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80" alt="Modern accommodation and hospitality" loading="lazy"><div class="suite-card-body"><h3>Rental & Reservations</h3><p>Display rental listings, property details, pricing information and reservation enquiries for accommodation and equipment.</p><a class="btn btn-light suite-action" href="#contact" onclick="setInquiry('Rental and reservations')">Enquire about this service</a><span class="suite-tag">RENTALS PLATFORM</span></div></article>
+   <article class="suite-card"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80" alt="Restaurant dining room" loading="lazy"><div class="suite-card-body"><h3>Restaurant Management</h3><p>Show menus, dining information, order enquiries and reservation details for restaurants and hospitality teams.</p><a class="btn btn-light suite-action" href="#contact" onclick="setInquiry('Restaurant management')">Enquire about this service</a><span class="suite-tag">RESTAURANTS & HOSPITALITY</span></div></article>
+   <article class="suite-card"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80" alt="Modern fitness centre" loading="lazy"><div class="suite-card-body"><h3>Fitness & Wellness</h3><p>Introduce fitness services, class schedules, trainer profiles, wellness programmes and membership information.</p><a class="btn btn-light suite-action" href="#contact" onclick="setInquiry('Fitness and wellness')">Enquire about this service</a><span class="suite-tag">FITNESS PLATFORM</span></div></article>
+  </div>
+  <div class="suite-benefits">
+   <div class="suite-benefit"><strong>Marketing tools</strong><span>Campaigns and audience growth</span></div>
+   <div class="suite-benefit"><strong>Data platform</strong><span>Structured business information</span></div>
+   <div class="suite-benefit"><strong>Developer tools</strong><span>Flexible integrations and extensions</span></div>
+   <div class="suite-benefit"><strong>Compute capacity</strong><span>Plan for growing site workloads</span></div>
+  </div>
+  <p class="suite-note">Feature availability depends on the final service setup, hosting capacity, third-party providers and applicable plan terms. Payment collection, memberships, ticket sales, bookings, referral tracking, domain offers, AI-credit allowances and transaction-fee terms are not active or guaranteed by this information page. Any live service must be separately configured, tested and verified before being advertised as available.</p>
+ </div>
+</section>
+
 <section id="academy">
  <div class="container">
   <div class="section-head"><div class="eyebrow">AmatexGlobal Academy</div><h2>Learn today. Build tomorrow.</h2><p>Digital learning designed to help people develop practical knowledge and skills.</p></div>
@@ -341,7 +470,7 @@ footer a:hover{color:white}
 <section id="contact">
  <div class="container contact-grid">
   <div class="contact-info"><div class="eyebrow" style="color:#1264e8">Get in touch</div><h2>Let's build opportunities together.</h2><p>Have a question about our store, services, partnerships or platforms? Send our team a message. This form is a visual frontend until connected to a secure form service.</p><p style="margin-top:20px">🌐 Global digital services<br>✉️ Contact: [Add your official business email]</p></div>
-  <form class="contact-form" onsubmit="demoForm(event,'Message form')"><input required placeholder="Your name"><input type="email" required placeholder="Email address"><input placeholder="Subject"><textarea required placeholder="How can we help?"></textarea><button class="btn btn-primary">Send message</button><small style="color:#64748b">Demo only: messages are not yet sent to a server.</small></form>
+  <form class="contact-form" onsubmit="demoForm(event,'Message form')"><input required placeholder="Your name"><input type="email" required placeholder="Email address"><input id="contactSubject" placeholder="Subject"><textarea required placeholder="How can we help?"></textarea><button class="btn btn-primary">Send message</button><small style="color:#64748b">Demo only: messages are not yet sent to a server.</small></form>
  </div>
 </section>
 
@@ -352,7 +481,7 @@ footer a:hover{color:white}
  <div class="container">
   <div class="footer-grid">
    <div><a class="logo" href="#home">AMATEX<span>GLOBAL</span></a><p>A global digital ecosystem connecting commerce, technology, learning and creator opportunities.</p></div>
-   <div><h4>Explore</h4><a href="#store">Marketplace</a><a href="#services">Our services</a><a href="#platforms">ZENVORA & iTUBE</a><a href="#academy">Academy</a></div>
+   <div><h4>Explore</h4><a href="#store">Marketplace</a><a href="#services">Our services</a><a href="#platforms">ZENVORA & iTUBE</a><a href="#academy">Academy</a><a href="#enterprise">Enterprise support</a><a href="#security">Security approach</a><a href="#education-partners">Education partnerships</a></div>
    <div><h4>Company</h4><a href="#about">About us</a><a href="#contact">Contact</a><a href="#contact">Support</a><a href="#contact">Partnerships</a></div>
    <div><h4>Information</h4><a href="#contact">Privacy policy</a><a href="#contact">Terms of service</a><a href="#contact">Returns information</a><a href="#contact">Help centre</a></div>
   </div>
@@ -389,6 +518,17 @@ footer a:hover{color:white}
  <div class="cart-total"><div style="display:flex;justify-content:space-between"><span>Subtotal</span><strong id="cartTotal">$0.00</strong></div><p style="font-size:10px;color:#64748b;margin:7px 0 13px">Shipping, taxes and final payment will be calculated when checkout is connected.</p><button class="btn btn-primary" style="width:100%" onclick="checkoutNotice()">Continue to checkout</button></div>
 </aside>
 <div class="toast" id="toast"></div>
+<div class="checkout-panel" id="checkoutPanel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+ <div class="checkout-card">
+  <div class="checkout-head"><div><div class="eyebrow" style="color:#1264e8">ORDER REVIEW</div><h2 id="checkoutTitle">Your order summary</h2></div><button class="close" type="button" onclick="closeCheckout()" aria-label="Close order summary">✕</button></div>
+  <p style="font-size:13px;color:#64748b">Review the items and estimated subtotal in your cart.</p>
+  <div class="checkout-lines" id="checkoutLines"></div>
+  <div class="checkout-total"><span>Estimated subtotal</span><span id="checkoutSubtotal">$0.00</span></div>
+  <div class="checkout-note">This is an order-review preview only. No payment is collected, no order is submitted, and shipping or taxes are not calculated.</div>
+  <button class="btn btn-light" style="width:100%" type="button" onclick="closeCheckout()">Return to shopping</button>
+ </div>
+</div>
+
 
 <script>
 const products = [
@@ -517,7 +657,20 @@ function showToast(message){
  const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");
  setTimeout(()=>t.classList.remove("show"),2300);
 }
-function checkoutNotice(){showToast("Online checkout is not connected yet.")}
+function checkoutNotice(){
+ const panel=document.getElementById("checkoutPanel");
+ const lines=document.getElementById("checkoutLines");
+ const items=Object.entries(cart).filter(([id,qty])=>qty>0);
+ if(!items.length){showToast("Your cart is empty.");return}
+ lines.innerHTML=items.map(([id,qty])=>{
+  const p=products.find(x=>x.id===Number(id));
+  return `<div class="checkout-line"><span>${p.name} × ${qty}</span><strong>${(p.price*qty).toFixed(2)}</strong></div>`;
+ }).join("");
+ const total=items.reduce((sum,[id,qty])=>sum+products.find(p=>p.id===Number(id)).price*qty,0);
+ document.getElementById("checkoutSubtotal").textContent="$"+total.toFixed(2);
+ panel.classList.add("open");document.body.style.overflow="hidden";
+}
+function closeCheckout(){document.getElementById("checkoutPanel").classList.remove("open");document.body.style.overflow=""}
 function askAI(event){
  event.preventDefault();
  const input=document.getElementById("aiInput");
@@ -532,6 +685,10 @@ function askAI(event){
  else if(q.includes("seller"))answer="Our Seller Marketplace is planned to help businesses present products and manage orders.";
  message.textContent="You asked: "+input.value+"\n\n"+answer;
  input.value="";
+}
+function setInquiry(service){
+ const subject=document.getElementById("contactSubject");
+ if(subject)subject.value="Enquiry: "+service;
 }
 function demoForm(event,name){
  event.preventDefault();
