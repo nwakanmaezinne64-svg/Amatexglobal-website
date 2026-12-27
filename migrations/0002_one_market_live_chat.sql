@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS one_seller_profiles (
   member_id TEXT PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
   display_name TEXT NOT NULL,
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  adult_verified INTEGER NOT NULL DEFAULT 0 CHECK (adult_verified IN (0,1)),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
