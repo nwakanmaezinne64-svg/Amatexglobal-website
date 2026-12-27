@@ -1,0 +1,12 @@
+name = "amatexglobal-one-auth"
+main = "src/index.js"
+compatibility_date = "2026-12-27"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "amatexglobal-one-auth"
+database_id = "2ee4a7d0-3b2e-4729-9898-54e3d3888f1d"
+migrations_dir = "migrations"
+
+[vars]
+APP_ORIGIN = "https://amatexglobal.com"
