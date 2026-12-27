@@ -39,8 +39,13 @@ function sameOrigin(request, env) {
   const origin = request.headers.get("Origin");
   return !origin || origin === (env.APP_ORIGIN || new URL(request.url).origin);
 }
-function redirect(url, headers = {}) {
-  return new Response(null, { status: 302, headers: { Location: url, "Cache-Control": "no-store", ...headers } });
+function redirect(url, extraHeaders = {}) {
+  const headers = new Headers({ Location: url, "Cache-Control": "no-store" });
+  for (const [name, value] of Object.entries(extraHeaders)) {
+    if (Array.isArray(value)) value.forEach(item => headers.append(name, item));
+    else headers.set(name, value);
+  }
+  return new Response(null, { status: 302, headers });
 }
 function safeReturn(env) { return (env.APP_ORIGIN || "https://amatexglobal.com").replace(/\/$/, "") + "/one/"; }
 
