@@ -57,7 +57,7 @@
 <section id="account" class="panel"><button class="back" data-home>← Home</button><h2>My Account</h2><p class="lead">Your AMATEXGLOBAL ONE profile starts with secure sign-in.</p><div class="feature"><b>One profile</b><p>Manage your interests, skills, products, creator content and applications.</p></div><div class="feature"><b>Sign in or create an account</b><p>Choose email or a supported identity provider. Authentication is not connected in this preview.</p><button class="action" data-page="signin" style="margin-top:12px">Open sign-in options</button></div><span class="demo">Preview — no account is created or authenticated</span></section>
 <section id="signin" class="panel"><button class="back" data-page="account">← My Account</button><h2>Welcome to ONE</h2><p class="lead">Choose how you would like to sign in.</p>
 <div class="feature"><b>Continue with email</b><p>Email and password sign-in will be available with secure account verification.</p><label for="one-email" style="display:block;font-size:12px;margin:12px 0 5px">Email address</label><input id="one-email" type="email" autocomplete="email" placeholder="you@example.com" disabled style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f6f8fc"><label for="one-password" style="display:block;font-size:12px;margin:12px 0 5px">Password</label><input id="one-password" type="password" autocomplete="current-password" placeholder="Password" disabled style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f6f8fc"><button class="action" disabled style="margin-top:12px;opacity:.55">Email sign-in — setup required</button><p class="notice">Fields are disabled in this preview. Do not enter or share your password here.</p></div>
-<div class="feature"><b>Other sign-in methods</b><button class="action" disabled style="display:block;width:100%;margin-top:10px;opacity:.6;background:#333">Continue with Google · includes YouTube accounts</button><button class="action" disabled style="display:block;width:100%;margin-top:9px;opacity:.6;background:#111">Continue with Apple</button><button class="action" disabled style="display:block;width:100%;margin-top:9px;opacity:.6;background:#2457a7">Continue with Facebook</button><p class="notice">Provider buttons are inactive until secure authentication is configured and tested.</p></div>
+<div class="feature"><b>Other sign-in methods</b><button id="google-signin" class="action" type="button" style="display:block;width:100%;margin-top:10px;background:#333">Continue with Google · includes YouTube accounts</button><p id="google-signin-status" class="notice" role="status">Checking secure Google sign-in availability…</p><button class="action" disabled style="display:block;width:100%;margin-top:9px;opacity:.6;background:#111">Continue with Apple</button><button class="action" disabled style="display:block;width:100%;margin-top:9px;opacity:.6;background:#2457a7">Continue with Facebook</button><p class="notice">Google sign-in will activate after the secure authentication service and Google credentials are configured.</p></div>
 <div class="feature"><b>Instagram</b><p>Instagram can be connected after account creation where Meta's supported account and API requirements allow it. It is not offered as a universal sign-in method.</p><span class="demo">Connect later — setup required</span></div>
 <div class="feature"><b>Account safety</b><p>Future sign-in will use a secure server-side authentication service, email verification, password reset and protected sessions. Passwords will never be stored in browser storage.</p></div>
 </section>
@@ -80,6 +80,35 @@ const searchInput=document.getElementById('one-search');
 const tiles=[...document.querySelectorAll('.grid .tile')];
 const noResults=document.getElementById('no-results');
 if(searchInput){searchInput.addEventListener('input',()=>{const q=searchInput.value.trim().toLocaleLowerCase();let shown=0;tiles.forEach(tile=>{const match=tile.textContent.toLocaleLowerCase().includes(q);tile.hidden=!match;if(match)shown++;});noResults.style.display=shown?'none':'block';});}
+
+// Google sign-in is enabled only when the dedicated AMATEXGLOBAL ONE API reports ready.
+const googleButton=document.getElementById('google-signin');
+const googleStatus=document.getElementById('google-signin-status');
+if(googleButton && googleStatus){
+  googleButton.disabled=true;
+  googleButton.style.opacity='.6';
+  fetch('/api/auth/config',{headers:{'Accept':'application/json'}})
+    .then(r=>{if(!r.ok) throw new Error('Authentication service unavailable');return r.json();})
+    .then(config=>{
+      if(config.googleEnabled){
+        googleButton.disabled=false;googleButton.style.opacity='1';
+        googleStatus.textContent='Secure Google sign-in is ready. You will choose your Google account on Google.';
+      }else{
+        googleStatus.textContent='Google sign-in setup is not complete yet. Please try again later.';
+      }
+    })
+    .catch(()=>{googleStatus.textContent='Google sign-in service is not connected yet. Setup is still required.';});
+  googleButton.addEventListener('click',()=>{
+    if(!googleButton.disabled) window.location.assign('/api/auth/google/start');
+  });
+}
+fetch('/api/auth/me',{headers:{'Accept':'application/json'}})
+  .then(r=>r.ok?r.json():null).then(data=>{
+    if(data && data.authenticated){
+      googleStatus && (googleStatus.textContent='Signed in as '+(data.user.name||data.user.email)+'.');
+    }
+  }).catch(()=>{});
+
 const languageSelect=document.getElementById('one-language');
 const languageStatus=document.getElementById('language-status');
 const baseText={
