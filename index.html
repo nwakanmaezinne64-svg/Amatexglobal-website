@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#071b38">
 <meta name="google-site-verification" content="VosL8k1Av1_R3iYHIKsy7zekdgg0vi2L72cqiK9k9ss" />
 <meta name="description" content="AmatexGlobal — A global digital marketplace, technology, learning and creator ecosystem.">
+<meta name="cf-web-analytics-token" content="">
 <title>AmatexGlobal | Global Digital Marketplace</title>
 <style>
 :root {
@@ -64,6 +65,15 @@ header{background:#fff;position:sticky;top:0;z-index:50;border-bottom:1px solid 
 .trust{padding:22px 0;border-bottom:1px solid var(--border)}
 .trust-row{display:flex;justify-content:space-around;gap:15px;flex-wrap:wrap;color:#65758b;font-size:12px;font-weight:800;letter-spacing:1px}
 section{padding:75px 0}
+.announcement-section{background:#f4f8ff}
+.announcement-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.announcement-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 8px 24px rgba(14,42,83,.05)}
+.announcement-label{display:inline-block;background:#edf4ff;color:var(--blue);font-size:10px;font-weight:850;letter-spacing:.7px;text-transform:uppercase;padding:5px 9px;border-radius:20px}
+.announcement-card h3{font-size:17px;color:var(--navy);margin:13px 0 7px}
+.announcement-card p{font-size:13px;color:var(--muted);margin-bottom:15px}
+.announcement-card time{font-size:11px;color:#8290a4}
+@media(max-width:900px){.announcement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.announcement-grid{grid-template-columns:1fr}}
 .section-head{text-align:center;max-width:690px;margin:0 auto 35px}
 .section-head .eyebrow{color:var(--blue)}
 .section-head h2{font-size:clamp(27px,3.5vw,40px);color:var(--navy);line-height:1.2;margin:9px 0}
@@ -414,7 +424,7 @@ footer a:hover{color:white}
  <div class="container nav">
   <a class="logo" href="#home">AMATEX<span>GLOBAL</span></a>
   <nav class="navlinks" id="navlinks">
-   <a href="#home">Home</a><a href="#revenue">Earn with AmatexGlobal</a><a href="#ama">AMA AI</a><a href="#collaborators">Collaborators</a><a href="#team">Our Team</a><a href="#tourism">Tourism Centre</a><a href="#store">Store</a><a href="#services">Services</a>
+   <a href="#home">Home</a><a href="#announcements">Announcements</a><a href="#revenue">Earn with AmatexGlobal</a><a href="#ama">AMA AI</a><a href="#collaborators">Collaborators</a><a href="#team">Our Team</a><a href="#tourism">Tourism Centre</a><a href="#store">Store</a><a href="#services">Services</a>
    <a href="#platforms">Platforms</a><a href="#business-suite">Business Suite</a><a href="#app-market">App Directory</a><a href="#supplier-import">Supplier Import</a><a href="#loyalty">Loyalty</a><a href="#affiliate">Affiliate</a><a href="#publications">Publications</a><a href="#academy">Academy</a><a href="#loyalty">Loyalty programme</a><a href="#affiliate">Affiliate programme</a><a href="#enterprise">Enterprise & Security</a><a href="#about">About</a><a href="#contact">Contact</a>
   </nav>
   <div class="nav-actions">
@@ -449,6 +459,17 @@ footer a:hover{color:white}
      <div class="stat"><strong>24/7</strong><small>Digital access</small></div>
     </div>
    </div>
+  </div>
+ </div>
+</section>
+
+<section id="announcements" class="announcement-section" aria-labelledby="announcements-title">
+ <div class="container">
+  <div class="section-head"><div class="eyebrow">AMATEXGLOBAL newsroom</div><h2 id="announcements-title">Announcements & Updates</h2><p>Product news, platform notices and community updates from AMATEXGLOBAL.</p></div>
+  <div class="announcement-grid">
+   <article class="announcement-card"><span class="announcement-label">Platform update</span><h3>AMATEXGLOBAL ONE is growing</h3><p>We are preparing the next stages for Country Market, member accounts and connected services. Features will be announced as they are tested and released.</p><time datetime="2026-12-27">27 December 2026</time></article>
+   <article class="announcement-card"><span class="announcement-label">Nigeria community</span><h3>Building stronger local discovery</h3><p>We are preparing a clearer Nigeria-focused experience for local sellers, buyers and service providers. Listings and delivery details will be shown only when verified.</p><time datetime="2026-12-27">27 December 2026</time></article>
+   <article class="announcement-card"><span class="announcement-label">Service notice</span><h3>Updates to connected features</h3><p>Some marketplace, payment and account features are still being integrated. Please rely on the status shown inside each service until its launch is confirmed.</p><time datetime="2026-12-27">27 December 2026</time></article>
   </div>
  </div>
 </section>
@@ -1257,5 +1278,7 @@ function markNoticeItemsRead(){writeNoticeState([...new Set([...readNoticeState(
 renderNoticeCentre();
 
 </script>
+<!-- Cloudflare Web Analytics activates after adding the domain token to the meta tag above. -->
+<script>(function(){const m=document.querySelector('meta[name="cf-web-analytics-token"]');const t=m&&m.content.trim();if(!t||document.querySelector('script[data-amatex-analytics]'))return;const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon=JSON.stringify({token:t});s.dataset.amatexAnalytics='true';document.head.appendChild(s);})();</script>
 </body>
 </html>
