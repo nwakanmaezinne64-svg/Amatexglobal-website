@@ -1,0 +1,18 @@
+{
+  "name": "AMATEXGLOBAL ONE",
+  "short_name": "Amatex ONE",
+  "description": "One World. One Platform. Endless Possibilities.",
+  "start_url": "/one/",
+  "scope": "/one/",
+  "display": "standalone",
+  "background_color": "#f5f8fd",
+  "theme_color": "#092653",
+  "icons": [
+    {
+      "src": "/one/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
