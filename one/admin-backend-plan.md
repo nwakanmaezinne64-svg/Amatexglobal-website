@@ -59,3 +59,12 @@ Every `/admin/*` route must enforce server-side role checks and audit appropriat
 - Apply and review D1 migrations; add backups and retention/deletion procedures.
 - Test security, recovery, authorization boundaries, audit logging and mobile flows.
 - Deploy to a preview environment first; publish only after explicit approval and successful tests.
+
+## Language and localization plan
+- English (`en`) is the default language and fallback when a translation is unavailable.
+- Provide a language selector in the member app. Initial Nigerian rollout priorities: Igbo (`ig`), Yorùbá (`yo`), Hausa (`ha`), Nigerian Pidgin (use a documented product locale tag), Fulfulde, Kanuri, Tiv, Edo/Bini, Ibibio, Efik, Nupe, Gbagyi, Idoma, Igala, Urhobo, Itsekiri, Ijaw and additional languages based on community demand and qualified translator availability.
+- International rollout should be extensible rather than claiming an exhaustive list: Arabic, French, Spanish, Portuguese, Swahili, German, Chinese, Hindi, Urdu, Italian, Dutch, Russian, Japanese, Korean, Turkish, Persian, Bengali, Indonesian, Malay, Thai, Vietnamese, Polish, Ukrainian, Greek, Hebrew, Swedish, Norwegian, Danish, Finnish and additional locale packs.
+- Use BCP 47 locale identifiers where available, Unicode-safe storage, translation keys rather than duplicated page markup, locale-aware dates/numbers, and language preference on the user profile once accounts exist.
+- Implement right-to-left layout direction for Arabic, Persian and Hebrew; test mixed-direction text, forms, navigation and accessibility.
+- Do not rely on unreviewed machine translation for legal, privacy, safety, payment, moderation or account-recovery messages. Have fluent speakers review each pack and publish translation completeness/version metadata.
+- The language selector currently demonstrates selection only. It does not translate page content yet. Roll out complete language packs in tested stages; English remains visible for untranslated strings.
