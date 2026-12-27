@@ -66,8 +66,9 @@ export async function onRequest({ request, env }) {
   }
 
   if (action === "start") {
-    const seller = await db.prepare("SELECT member_id FROM one_seller_profiles WHERE member_id=? AND is_active=1").bind(member.id).first();
+    const seller = await db.prepare("SELECT member_id,adult_verified FROM one_seller_profiles WHERE member_id=? AND is_active=1").bind(member.id).first();
     if (!seller) return json({ error: "seller_profile_required" }, 403);
+    if (Number(seller.adult_verified) !== 1) return json({ error: "adult_seller_verification_required" }, 403);
     if (!env.LIVEKIT_URL || !env.LIVEKIT_API_KEY || !env.LIVEKIT_API_SECRET) return json({ error: "live_streaming_not_configured" }, 503);
     const title = safeText(body.title, 100);
     if (title.length < 3) return json({ error: "live_title_required" }, 400);
