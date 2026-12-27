@@ -116,7 +116,7 @@ function applyLanguage(code){
  document.querySelectorAll('.bottom button').forEach((b,i)=>{const strong=b.querySelector('strong');b.lastChild.textContent=t.nav[i]||baseText.nav[i];});
  document.documentElement.lang=code;document.documentElement.dir=['ar','fa','he'].includes(code)?'rtl':'ltr';
 }
-if(languageSelect){languageSelect.addEventListener('change',()=>{const code=languageSelect.value;applyLanguage(code);const chosen=languageSelect.options[languageSelect.selectedIndex].text;languageStatus.textContent=chosen+' selected. Core homepage text is translated for the initial language rollout; detailed service screens remain in English during this preview.';});}
+if(languageSelect){languageSelect.addEventListener('change',()=>{const code=languageSelect.value;applyLanguage(code);const chosen=languageSelect.options[languageSelect.selectedIndex].text;languageStatus.textContent=(packs[code]?'Core homepage text is available in '+chosen+'. Detailed service screens remain in English during this preview.':'The '+chosen+' language pack is not available yet; English is shown as the fallback.');});}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/one/sw.js').catch(()=>{}));}
 </script>
 </body>
