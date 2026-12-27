@@ -19,7 +19,7 @@ async function signLiveKitToken(apiKey, apiSecret, identity, room, canPublish) {
   const signature = await crypto.subtle.sign("HMAC", key, enc.encode(input));
   return input + "." + b64url(new Uint8Array(signature));
 }
-function safeText(value, max) { return String(value || "").trim().replace(/[\\u0000-\\u001f\\u007f]/g, "").slice(0, max); }
+function safeText(value, max) { return String(value || "").trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max); }
 
 export async function onRequest({ request, env }) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
