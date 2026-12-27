@@ -376,11 +376,15 @@ footer a:hover{color:white}
 @media(max-width:560px){.directory-grid,.tourism-grid,.team-grid{grid-template-columns:1fr}.directory-tools input,.directory-tools select{width:100%}}
 
 
-/* Bottom notice and inbox centre */
-.notice-launcher{position:fixed;right:20px;bottom:20px;z-index:180;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;background:var(--blue);color:#fff;padding:13px 18px;font-weight:800;font-size:13px;box-shadow:0 12px 32px #071b3840}
+/* Top notice and inbox shortcuts */
+.notice-launcher{position:fixed;right:20px;top:18px;z-index:180;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;background:var(--blue);color:#fff;padding:13px 18px;font-weight:800;font-size:13px;box-shadow:0 12px 32px #071b3840}
 .notice-launcher:hover{background:#084fc1;transform:translateY(-2px)}
+.notice-shortcuts{position:fixed;top:18px;right:20px;z-index:180;display:flex;gap:9px}
+.notice-shortcuts .notice-launcher{position:relative;top:auto;right:auto}
+.notice-shortcuts .inbox-launcher{background:#0b7a65}
+.notice-shortcuts .inbox-launcher:hover{background:#086653}
 .notice-bubble{position:absolute;right:7px;top:-5px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border-radius:20px;background:#ef4444;color:#fff;font-size:10px;border:2px solid #fff}
-.notice-panel{position:fixed;right:20px;bottom:78px;width:min(390px,calc(100vw - 28px));max-height:min(570px,calc(100vh - 115px));overflow:hidden;display:none;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:18px;z-index:181;box-shadow:0 20px 65px #071b3830}
+.notice-panel{position:fixed;right:20px;top:68px;width:min(390px,calc(100vw - 28px));max-height:min(570px,calc(100vh - 115px));overflow:hidden;display:none;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:18px;z-index:181;box-shadow:0 20px 65px #071b3830}
 .notice-panel.open{display:flex}
 .notice-panel-head{display:flex;justify-content:space-between;align-items:center;padding:17px 18px;background:var(--navy);color:#fff}
 .notice-panel-head h3{font-size:16px}
@@ -400,7 +404,7 @@ footer a:hover{color:white}
 .notice-panel-foot{border-top:1px solid var(--border);padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .notice-panel-foot small{font-size:10px;color:var(--muted)}
 .notice-panel-foot button{border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:800}
-@media(max-width:560px){.notice-launcher{right:13px;bottom:13px;padding:12px 15px}.notice-panel{right:10px;bottom:68px;width:calc(100vw - 20px)}}
+@media(max-width:560px){.notice-shortcuts{right:10px;top:10px;gap:6px}.notice-shortcuts .notice-launcher{padding:10px 12px;font-size:11px}.notice-panel{right:10px;top:58px;bottom:auto;width:calc(100vw - 20px);max-height:calc(100vh - 75px)}}
 
 </style>
 </head>
@@ -903,9 +907,10 @@ Your preview will appear here after you describe your project and select “Crea
 </aside>
 <div class="toast" id="toast"></div>
 
-<button class="notice-launcher" id="noticeLauncher" type="button" aria-controls="noticePanel" aria-expanded="false" onclick="toggleNoticePanel()">
- <span aria-hidden="true">🔔</span> Notices & Inbox <span class="notice-bubble" id="noticeUnreadCount" hidden>1</span>
-</button>
+<div class="notice-shortcuts" aria-label="Member updates">
+ <button class="notice-launcher" id="noticeLauncher" type="button" aria-controls="noticePanel" aria-expanded="false" onclick="toggleNoticePanel('notices')"><span aria-hidden="true">🔔</span> Notices <span class="notice-bubble" id="noticeUnreadCount" hidden>1</span></button>
+ <button class="notice-launcher inbox-launcher" id="inboxLauncher" type="button" aria-controls="noticePanel" aria-expanded="false" onclick="toggleNoticePanel('inbox')"><span aria-hidden="true">✉️</span> Inbox <span class="notice-bubble" id="inboxUnreadCount" hidden>1</span></button>
+</div>
 <aside class="notice-panel" id="noticePanel" role="dialog" aria-modal="false" aria-labelledby="noticePanelTitle">
  <div class="notice-panel-head"><div><h3 id="noticePanelTitle">AmatexGlobal Updates</h3><p>Notices and messages</p></div><button class="close" type="button" onclick="toggleNoticePanel(false)" aria-label="Close notices">✕</button></div>
  <div class="notice-tabs"><button class="notice-tab active" id="noticeTabNotices" type="button" onclick="showNoticeTab('notices')">Notices</button><button class="notice-tab" id="noticeTabInbox" type="button" onclick="showNoticeTab('inbox')">Inbox</button></div>
@@ -1221,9 +1226,12 @@ function writeNoticeState(ids){
 }
 function renderNoticeCentre(){
  const read=readNoticeState();
- const unread=noticeItems.filter(item=>!read.includes(item.id)).length;
- const bubble=document.getElementById("noticeUnreadCount");
- bubble.textContent=String(unread);bubble.hidden=unread===0;
+ const noticeUnread=noticeItems.filter(item=>item.kind==="notice"&&!read.includes(item.id)).length;
+ const inboxUnread=noticeItems.filter(item=>item.kind==="inbox"&&!read.includes(item.id)).length;
+ const noticeBubble=document.getElementById("noticeUnreadCount");
+ const inboxBubble=document.getElementById("inboxUnreadCount");
+ noticeBubble.textContent=String(noticeUnread);noticeBubble.hidden=noticeUnread===0;
+ inboxBubble.textContent=String(inboxUnread);inboxBubble.hidden=inboxUnread===0;
  const list=document.getElementById("noticeList");
  const items=noticeItems.filter(item=>item.kind===noticeTab);
  document.getElementById("noticeTabNotices").classList.toggle("active",noticeTab==="notices");
@@ -1235,14 +1243,15 @@ function renderNoticeCentre(){
  }).join("");
  document.getElementById("noticeFootnote").textContent="Read status is saved in this browser only.";
 }
-function toggleNoticePanel(force){
+function toggleNoticePanel(tab){
  const panel=document.getElementById("noticePanel");
- const open=typeof force==="boolean"?force:!panel.classList.contains("open");
- panel.classList.toggle("open",open);
- document.getElementById("noticeLauncher").setAttribute("aria-expanded",String(open));
- if(open)renderNoticeCentre();
+ const open=panel.classList.contains("open")&&noticeTab===tab;
+ panel.classList.toggle("open",!open);
+ document.getElementById("noticeLauncher").setAttribute("aria-expanded",String(!open&&tab==="notices"));
+ document.getElementById("inboxLauncher").setAttribute("aria-expanded",String(!open&&tab==="inbox"));
+ if(!open){noticeTab=tab;document.getElementById("noticePanelTitle").textContent=tab==="notices"?"AmatexGlobal Notices":"AmatexGlobal Inbox";renderNoticeCentre();}
 }
-function showNoticeTab(tab){noticeTab=tab;renderNoticeCentre()}
+function showNoticeTab(tab){noticeTab=tab;document.getElementById("noticePanelTitle").textContent=tab==="notices"?"AmatexGlobal Notices":"AmatexGlobal Inbox";renderNoticeCentre()}
 function markNoticeRead(id){writeNoticeState([...new Set([...readNoticeState(),id])]);renderNoticeCentre()}
 function markNoticeItemsRead(){writeNoticeState([...new Set([...readNoticeState(),...noticeItems.map(item=>item.id)])]);renderNoticeCentre();showToast("All notices and inbox previews marked as read.");}
 renderNoticeCentre();
