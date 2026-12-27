@@ -72,7 +72,11 @@ const panels=[...document.querySelectorAll('.panel')];
 function show(id){panels.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('selected',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>show('home')));
-const searchInput=document.getElementById('one-search');\nconst tiles=[...document.querySelectorAll('.grid .tile')];\nconst noResults=document.getElementById('no-results');\nif(searchInput){searchInput.addEventListener('input',()=>{const q=searchInput.value.trim().toLocaleLowerCase();let shown=0;tiles.forEach(tile=>{const match=tile.textContent.toLocaleLowerCase().includes(q);tile.hidden=!match;if(match)shown++;});noResults.style.display=shown?'none':'block';});}\nconst languageSelect=document.getElementById('one-language');
+const searchInput=document.getElementById('one-search');
+const tiles=[...document.querySelectorAll('.grid .tile')];
+const noResults=document.getElementById('no-results');
+if(searchInput){searchInput.addEventListener('input',()=>{const q=searchInput.value.trim().toLocaleLowerCase();let shown=0;tiles.forEach(tile=>{const match=tile.textContent.toLocaleLowerCase().includes(q);tile.hidden=!match;if(match)shown++;});noResults.style.display=shown?'none':'block';});}
+const languageSelect=document.getElementById('one-language');
 const languageStatus=document.getElementById('language-status');
 if(languageSelect){languageSelect.addEventListener('change',()=>{const chosen=languageSelect.options[languageSelect.selectedIndex].text;languageStatus.textContent=chosen+' selected. This preview currently displays English; full translations will be added in language packs.';document.documentElement.lang=languageSelect.value.trim()||'en';});}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/one/sw.js').catch(()=>{}));}
