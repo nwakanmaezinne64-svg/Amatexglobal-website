@@ -1,3 +1,5 @@
+import { handleMarketRequest } from "./market.js";
+
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const TX_SECONDS = 10 * 60;
 const COOKIE_TX = "one_google_tx";
