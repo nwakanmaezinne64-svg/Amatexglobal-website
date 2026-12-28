@@ -109,9 +109,22 @@ const videoPlanInputs=[...document.querySelectorAll('input[name="video-plan"]')]
 const videoPlanStatus=document.getElementById('video-plan-status');
 videoPlanInputs.forEach(input=>input.addEventListener('change',()=>{if(!videoPlanStatus)return;videoPlanStatus.textContent=input.value==='premium'?'Selected: Premium video. Any price must be shown before payment.':'Selected: Free video. No posting fee.';}));
 const panels=[...document.querySelectorAll('.panel')];
-function show(id){panels.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('selected',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.page)));
-document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>show('home')));
+function show(id,updateHistory=true){
+  const target=panels.find(panel=>panel.id===id);
+  if(!target) id='home';
+  panels.forEach(panel=>panel.classList.toggle('active',panel.id===id));
+  document.querySelectorAll('.bottom button').forEach(button=>button.classList.toggle('selected',button.dataset.page===id));
+  if(updateHistory && location.hash !== '#'+id) history.pushState({page:id},'', '#'+id);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',event=>{
+  const pageButton=event.target.closest('[data-page]');
+  if(pageButton){event.preventDefault();show(pageButton.dataset.page);return;}
+  const homeButton=event.target.closest('[data-home]');
+  if(homeButton){event.preventDefault();show('home');}
+});
+window.addEventListener('popstate',()=>show(location.hash.slice(1)||'home',false));
+show(location.hash.slice(1)||'home',false);
 const searchInput=document.getElementById('one-search');
 const tiles=[...document.querySelectorAll('.grid .tile')];
 const noResults=document.getElementById('no-results');
@@ -188,6 +201,23 @@ function applyLanguage(code){
 if(languageSelect){languageSelect.addEventListener('change',()=>{const code=languageSelect.value;applyLanguage(code);const chosen=languageSelect.options[languageSelect.selectedIndex].text;languageStatus.textContent=(packs[code]?'Core homepage text is available in '+chosen+'. Detailed service screens remain in English during this preview.':'The '+chosen+' language pack is not available yet; English is shown as the fallback.');});}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/one/sw.js').catch(()=>{}));}
 (function(){const m=document.querySelector('meta[name="cf-web-analytics-token"]');const t=m&&m.content.trim();if(!t||document.querySelector('script[data-amatex-analytics]'))return;const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon=JSON.stringify({token:t});s.dataset.amatexAnalytics='true';document.head.appendChild(s);})();
+
+// Give every preview-only destination a real, clearly-labelled contact action.
+document.querySelectorAll('.panel').forEach(panel=>{
+  const preview=panel.querySelector('.demo');
+  if(!preview) return;
+  const heading=panel.querySelector('h2');
+  const service=heading ? heading.textContent.trim() : 'ONE service';
+  const box=document.createElement('div');
+  box.className='feature';
+  const title=document.createElement('b'); title.textContent='Request access or report a problem';
+  const copy=document.createElement('p'); copy.textContent='This service is still being connected. Contact the AMATEXGLOBAL team to request access or report what is not working.';
+  const link=document.createElement('a'); link.className='action'; link.style.display='inline-block'; link.style.marginTop='12px'; link.style.textDecoration='none';
+  link.textContent='Contact the ONE team';
+  link.href='mailto:amatexglobal.sales@gmail.com?subject='+encodeURIComponent('AMATEXGLOBAL ONE — '+service);
+  box.append(title,copy,link);
+  preview.replaceWith(box);
+});
 </script>
 <script src="/one/market.js" defer></script>
 </body>

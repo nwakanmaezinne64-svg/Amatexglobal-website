@@ -1,10 +1,11 @@
 const CACHE_PREFIX = 'amatex-one-';
-const CACHE = 'amatex-one-v2';
+const CACHE = 'amatex-one-v3';
 const APP_SHELL = [
   '/one/',
   '/one/index.html',
   '/one/manifest.json',
-  '/one/icon.svg'
+  '/one/icon.svg',
+  '/one/market.js'
 ];
 
 self.addEventListener('install', event => {
