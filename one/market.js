@@ -64,7 +64,7 @@ function renderListings(items) {
     card.append(form); listingList.append(card);
   }
 }
-function renderOrders(items, userId) {
+function renderOrders(items, userId, events=[]) {
   if (!orderList) return;
   orderList.replaceChildren();
   if (!items.length) {
@@ -76,6 +76,8 @@ function renderOrders(items, userId) {
     card.append(element("b","",order.listing_title));
     card.append(element("p","",`Order ${order.id.slice(0,8)} · ${order.status} · Qty ${order.quantity} · ${order.currency} ${(order.unit_price_minor/100).toFixed(2)} each`));
     if (order.tracking_carrier || order.tracking_reference) card.append(element("p","",`Delivery: ${order.tracking_carrier||"Carrier not specified"} · ${order.tracking_reference||"Tracking reference pending"}`));
+    const history=events.filter(event=>event.order_id===order.id);
+    if(history.length){const list=element("ul","");list.style.paddingLeft="20px";for(const event of history){list.append(element("li","",event.status+(event.note?" — "+event.note:"")));}card.append(list);}
     if (order.seller_id === userId) {
       const form=element("form","");
       form.style.display="grid"; form.style.gap="8px"; form.style.marginTop="10px";
@@ -109,7 +111,7 @@ async function loadMarket() {
       marketRequest("/orders").catch(()=>({orders:[]}))
     ]);
     renderListings(listings.listings||[]);
-    renderOrders(orders.orders||[],orders.userId||null);
+    renderOrders(orders.orders||[],orders.userId||null,orders.events||[]);
     marketMessage("Marketplace connected. Orders are requests only; payments are not enabled.");
   } catch(error) {
     renderListings([]);
