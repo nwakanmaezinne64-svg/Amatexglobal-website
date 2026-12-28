@@ -64,7 +64,7 @@ function renderListings(items) {
     card.append(form); listingList.append(card);
   }
 }
-function renderOrders(items) {
+function renderOrders(items, userId) {
   if (!orderList) return;
   orderList.replaceChildren();
   if (!items.length) {
@@ -76,7 +76,7 @@ function renderOrders(items) {
     card.append(element("b","",order.listing_title));
     card.append(element("p","",`Order ${order.id.slice(0,8)} · ${order.status} · Qty ${order.quantity} · ${order.currency} ${(order.unit_price_minor/100).toFixed(2)} each`));
     if (order.tracking_carrier || order.tracking_reference) card.append(element("p","",`Delivery: ${order.tracking_carrier||"Carrier not specified"} · ${order.tracking_reference||"Tracking reference pending"}`));
-    if (order.seller_id === window.oneCurrentUserId) {
+    if (order.seller_id === userId) {
       const form=element("form","");
       form.style.display="grid"; form.style.gap="8px"; form.style.marginTop="10px";
       const status=element("select","");
@@ -109,11 +109,11 @@ async function loadMarket() {
       marketRequest("/orders").catch(()=>({orders:[]}))
     ]);
     renderListings(listings.listings||[]);
-    renderOrders(orders.orders||[]);
+    renderOrders(orders.orders||[],orders.userId||null);
     marketMessage("Marketplace connected. Orders are requests only; payments are not enabled.");
   } catch(error) {
     renderListings([]);
-    renderOrders([]);
+    renderOrders([],null);
     marketMessage(error.message+" If this is a setup error, the ONE marketplace database migration and /api/market/* Worker route still need to be enabled.",true);
   }
 }
