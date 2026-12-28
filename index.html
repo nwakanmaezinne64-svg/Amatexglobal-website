@@ -416,6 +416,32 @@ footer a:hover{color:white}
 .notice-panel-foot button{border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:800}
 @media(max-width:560px){.notice-shortcuts{right:10px;top:10px;gap:6px}.notice-shortcuts .notice-launcher{padding:10px 12px;font-size:11px}.notice-panel{right:10px;top:58px;bottom:auto;width:calc(100vw - 20px);max-height:calc(100vh - 75px)}}
 
+
+/* AmatexGlobal cookie preferences */
+.cookie-banner{position:fixed;left:18px;right:18px;bottom:18px;z-index:500;background:#fff;color:#15243a;border:1px solid #dbe5f2;border-radius:18px;box-shadow:0 18px 55px rgba(4,25,58,.24);padding:20px;display:none}
+.cookie-banner.show{display:block}
+.cookie-banner-inner{max-width:1160px;margin:auto;display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}
+.cookie-banner h2,.cookie-panel h2{font-size:20px;color:#071b38;margin:0 0 7px}
+.cookie-banner p,.cookie-panel p{font-size:12px;color:#5b6b82;line-height:1.6}
+.cookie-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.cookie-btn{border:1px solid #d8e2ef;background:#fff;color:#17345c;border-radius:9px;padding:10px 14px;font-size:12px;font-weight:800}
+.cookie-btn.primary{background:#1264e8;border-color:#1264e8;color:#fff}
+.cookie-btn:hover{filter:brightness(.96)}
+.cookie-panel{position:fixed;inset:0;z-index:510;background:rgba(4,18,42,.68);padding:18px;display:none;align-items:center;justify-content:center}
+.cookie-panel.show{display:flex}
+.cookie-panel-card{width:min(560px,100%);max-height:min(88vh,760px);overflow:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 25px 70px rgba(0,16,44,.35)}
+.cookie-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.cookie-close{border:0;background:#edf3fb;color:#17345c;border-radius:8px;padding:8px 11px;font-weight:800}
+.cookie-category{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border:1px solid #e4ebf5;border-radius:12px;padding:13px;margin-top:10px}
+.cookie-category strong{display:block;color:#102747;font-size:13px}
+.cookie-category small{display:block;color:#64748b;font-size:11px;line-height:1.5;margin-top:3px}
+.cookie-category input{width:18px;height:18px;accent-color:#1264e8;flex:none;margin-top:2px}
+.cookie-always{font-size:10px;font-weight:800;color:#1264e8;white-space:nowrap}
+.cookie-panel-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:17px}
+.cookie-privacy-note{font-size:10px!important;margin-top:12px}
+.cookie-settings-link{display:inline-block;margin:10px 12px 0 0;color:#b9d4ff;font-size:11px;font-weight:750;text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:none;border:0}
+@media(max-width:700px){.cookie-banner{left:10px;right:10px;bottom:10px;padding:17px}.cookie-banner-inner{grid-template-columns:1fr;gap:13px}.cookie-actions{justify-content:flex-start}.cookie-btn{flex:1}.cookie-panel-card{padding:20px 16px}.cookie-panel-actions .cookie-btn{flex:1}}
+
 </style>
 </head>
 <body>
@@ -894,7 +920,7 @@ Your preview will appear here after you describe your project and select “Crea
    <div><h4>Company</h4><a href="#about">About us</a><a href="#contact">Contact</a><a href="#contact">Support</a><a href="#contact">Partnerships</a></div>
    <div><h4>Information</h4><a href="#contact">Privacy policy</a><a href="#contact">Terms of service</a><a href="#contact">Returns information</a><a href="#contact">Help centre</a></div>
   </div>
-  <div class="copyright">© <span id="year"></span> AmatexGlobal. All rights reserved. | Independent website project.</div>
+  <div class="copyright">© <span id="year"></span> AmatexGlobal. All rights reserved. | Independent website project.<br><button class="cookie-settings-link" type="button" onclick="openCookieSettings()">Cookie settings</button></div>
  </div>
 </footer>
 
@@ -1278,7 +1304,77 @@ function markNoticeItemsRead(){writeNoticeState([...new Set([...readNoticeState(
 renderNoticeCentre();
 
 </script>
-<!-- Cloudflare Web Analytics activates after adding the domain token to the meta tag above. -->
-<script>(function(){const m=document.querySelector('meta[name="cf-web-analytics-token"]');const t=m&&m.content.trim();if(!t||document.querySelector('script[data-amatex-analytics]'))return;const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon=JSON.stringify({token:t});s.dataset.amatexAnalytics='true';document.head.appendChild(s);})();</script>
+
+<!-- Cookie consent preferences: optional categories remain off until visitors choose. -->
+<section class="cookie-banner" id="cookieBanner" role="region" aria-label="Cookie preferences" aria-live="polite">
+ <div class="cookie-banner-inner">
+  <div>
+   <h2>Your privacy matters</h2>
+   <p>AmatexGlobal uses essential browser storage to keep the website working. With your permission, we can also use functional, analytics and marketing technologies. You can accept all, reject optional categories or customise your choices.</p>
+  </div>
+  <div class="cookie-actions">
+   <button class="cookie-btn" type="button" onclick="rejectOptionalCookies()">Reject optional</button>
+   <button class="cookie-btn" type="button" onclick="openCookieSettings()">Customise</button>
+   <button class="cookie-btn primary" type="button" onclick="acceptAllCookies()">Accept all</button>
+  </div>
+ </div>
+</section>
+<div class="cookie-panel" id="cookiePanel" role="dialog" aria-modal="true" aria-labelledby="cookiePanelTitle">
+ <div class="cookie-panel-card">
+  <div class="cookie-panel-head">
+   <div><h2 id="cookiePanelTitle">Cookie preferences</h2><p>Choose which optional technologies AmatexGlobal may use on this browser. Essential storage is always active because it supports basic site operation and remembers your choice.</p></div>
+   <button class="cookie-close" type="button" onclick="closeCookieSettings()" aria-label="Close cookie preferences">✕</button>
+  </div>
+  <div class="cookie-category">
+   <div><strong>Essential</strong><small>Security, core page functions and saving your privacy choices. These cannot be switched off in this preference centre.</small></div>
+   <span class="cookie-always">ALWAYS ON</span>
+  </div>
+  <label class="cookie-category"><span><strong>Functional</strong><small>Remember optional settings and improve convenience, where these features are enabled.</small></span><input id="cookieFunctional" type="checkbox"></label>
+  <label class="cookie-category"><span><strong>Analytics</strong><small>Help us understand aggregate website usage and improve pages. Analytics tools must not load before you opt in.</small></span><input id="cookieAnalytics" type="checkbox"></label>
+  <label class="cookie-category"><span><strong>Marketing</strong><small>Allow marketing or advertising technologies to measure campaigns or personalise promotions. No marketing tags are enabled by this preference centre unless separately configured.</small></span><input id="cookieMarketing" type="checkbox"></label>
+  <p class="cookie-privacy-note">Your choice is stored in this browser. You can change or withdraw optional consent at any time using “Cookie settings” in the website footer. The preference centre does not itself certify legal compliance; the website operator must ensure any connected third-party tools follow these choices.</p>
+  <div class="cookie-panel-actions">
+   <button class="cookie-btn" type="button" onclick="rejectOptionalCookies()">Reject optional</button>
+   <button class="cookie-btn primary" type="button" onclick="saveCookieChoices()">Save my choices</button>
+  </div>
+ </div>
+</div>
+
+<script>
+(function(){
+ const KEY='amatexglobal_cookie_consent_v1';
+ const VERSION=1;
+ const defaults={version:VERSION,essential:true,functional:false,analytics:false,marketing:false};
+ let current=defaults;
+ function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.version===VERSION)return {...defaults,...v,essential:true};}catch(e){}return null;}
+ function write(value){current={...defaults,...value,essential:true,version:VERSION,updatedAt:new Date().toISOString()};try{localStorage.setItem(KEY,JSON.stringify(current));}catch(e){} }
+ function loadAnalytics(){
+  if(!current.analytics)return;
+  const meta=document.querySelector('meta[name="cf-web-analytics-token"]');
+  const token=meta&&meta.content.trim();
+  if(!token||document.querySelector('script[data-amatex-analytics]'))return;
+  const script=document.createElement('script');script.defer=true;script.src='https://static.cloudflareinsights.com/beacon.min.js';
+  script.dataset.cfBeacon=JSON.stringify({token});script.dataset.amatexAnalytics='true';document.head.appendChild(script);
+ }
+ function showBanner(){const el=document.getElementById('cookieBanner');if(el)el.classList.add('show');}
+ function hideBanner(){const el=document.getElementById('cookieBanner');if(el)el.classList.remove('show');}
+ window.openCookieSettings=function(){
+  const panel=document.getElementById('cookiePanel');if(!panel)return;
+  document.getElementById('cookieFunctional').checked=!!current.functional;
+  document.getElementById('cookieAnalytics').checked=!!current.analytics;
+  document.getElementById('cookieMarketing').checked=!!current.marketing;
+  panel.classList.add('show');
+ };
+ window.closeCookieSettings=function(){const p=document.getElementById('cookiePanel');if(p)p.classList.remove('show');};
+ window.saveCookieChoices=function(){
+  write({functional:document.getElementById('cookieFunctional').checked,analytics:document.getElementById('cookieAnalytics').checked,marketing:document.getElementById('cookieMarketing').checked});
+  hideBanner();window.closeCookieSettings();loadAnalytics();
+ };
+ window.acceptAllCookies=function(){write({functional:true,analytics:true,marketing:true});hideBanner();window.closeCookieSettings();loadAnalytics();};
+ window.rejectOptionalCookies=function(){write({functional:false,analytics:false,marketing:false});hideBanner();window.closeCookieSettings();};
+ current=read()||defaults;
+ if(read()){loadAnalytics();}else{showBanner();}
+})();
+</script>
 </body>
 </html>
