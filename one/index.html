@@ -53,9 +53,16 @@
 </section>
 <section id="market" class="panel"><button class="back" data-home>← Home</button><h2>Country Market</h2><p class="lead">A place for local sellers and international buyers.</p><div class="feature"><b>Browse by country</b><p>Explore products by market, category and seller location.</p></div><div class="feature"><b>Seller storefronts</b><p>Product photos, descriptions, stock status and seller information.</p></div><div class="feature"><b>Request to buy</b><p>Ask a seller to confirm availability, final price and delivery before placing an order.</p></div><div class="feature">
  <span class="eyebrow">Live marketplace</span><b>Browse active listings</b>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
+ <input id="market-search" type="search" placeholder="Search products, sellers or category" aria-label="Search products, sellers or category" style="padding:11px;border:1px solid var(--line);border-radius:9px;min-width:0">
+ <input id="market-country" type="search" placeholder="Filter by country" aria-label="Filter by country" style="padding:11px;border:1px solid var(--line);border-radius:9px;min-width:0">
+ <select id="market-category" aria-label="Filter by category" style="padding:11px;border:1px solid var(--line);border-radius:9px"><option value="">All categories</option></select>
+ <select id="market-sort" aria-label="Sort products" style="padding:11px;border:1px solid var(--line);border-radius:9px"><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A to Z</option></select>
+ </div>
  <p id="market-status" class="notice" role="status">Connecting to the ONE marketplace…</p>
  <button id="market-refresh" class="action" type="button">Refresh listings & orders</button>
  <div id="market-listings" aria-live="polite"></div>
+ <div id="market-cart" class="feature" aria-live="polite" style="margin-top:14px"><b>Your basket</b><p class="notice">Loading basket…</p></div>
  </div>
  <div class="feature">
  <b>Publish a product listing</b><p>Sign in with Google first. Add accurate product details and stock availability.</p>
@@ -72,7 +79,7 @@
  <input name="imageUrl" type="url" maxlength="1000" placeholder="Product image URL (optional)" style="padding:11px;border:1px solid var(--line);border-radius:9px">
  <button class="action" type="submit">Publish listing</button>
  </form>
- <small class="plan-note">Image URL listings are supported initially; direct photo uploads will require secure file storage. No checkout or payment is enabled.</small>
+ <small class="plan-note">Product images currently use HTTPS image links. Order requests are unpaid; checkout and payment collection are not enabled.</small>
  </div>
  <div class="feature"><b>My orders & delivery tracking</b><p>Buyers can see order requests. Sellers can update accepted, preparing, shipped and delivered status and add a carrier tracking reference.</p><div id="market-orders" aria-live="polite"></div></div>
  </section>
