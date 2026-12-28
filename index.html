@@ -194,6 +194,13 @@ footer a:hover{color:white}
 .account-form .btn{width:100%;margin-top:3px}
 .account-message{min-height:20px;margin-top:12px;font-size:12px;color:var(--blue);overflow-wrap:anywhere}
 .account-help{font-size:11px!important;margin-top:12px}
+/* CJ supplier connection check — visible only to an administrator */
+.cj-admin-tool{display:none;margin-top:18px;padding:16px;border:1px solid var(--border);border-radius:13px;background:#f4f8ff}
+.cj-admin-tool h3{font-size:15px;color:var(--navy);margin-bottom:5px}
+.cj-admin-tool p{font-size:11px;color:var(--muted);margin-bottom:10px}
+.cj-admin-tool button{width:100%}
+.cj-admin-status{font-size:12px;margin-top:10px;overflow-wrap:anywhere;color:var(--navy)}
+
 .member-greeting{font-size:11px;color:var(--blue);font-weight:800;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:560px){.account-link{padding:9px 10px;font-size:11px}.account-card{padding:22px 18px}}
 
@@ -944,6 +951,12 @@ Your preview will appear here after you describe your project and select “Crea
   </form>
   <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
   <p class="account-help">Use an email address you can access. Keep your password private. Account creation currently provides a standard member account only.</p>
+  <section class="cj-admin-tool" id="cjAdminTool" aria-labelledby="cjAdminTitle">
+   <h3 id="cjAdminTitle">CJ Dropshipping connection</h3>
+   <p>Administrator-only authentication check. This verifies the server-side CJ API credential; it does not import products, place orders or process payments.</p>
+   <button class="btn btn-primary" id="cjAuthCheckButton" type="button" onclick="runCjAuthCheck()">Test CJ connection</button>
+   <p class="cj-admin-status" id="cjAuthCheckStatus" role="status" aria-live="polite">No test has been run.</p>
+  </section>
  </div>
 </div>
 
@@ -1034,6 +1047,7 @@ async function submitAccount(event){
 async function refreshMember(){
  const openButton=document.getElementById("accountOpen");
  const greeting=document.getElementById("memberGreeting");
+ const adminTool=document.getElementById("cjAdminTool");
  try{
   const response=await fetch("/api/me",{credentials:"same-origin"});
   if(!response.ok)throw new Error("Not signed in");
@@ -1042,10 +1056,40 @@ async function refreshMember(){
   greeting.hidden=false;
   openButton.textContent="Sign out";
   openButton.onclick=signOut;
+  if(adminTool)adminTool.style.display=data.member.role==="admin"?"block":"none";
  }catch{
   greeting.hidden=true;
   openButton.textContent="Sign in / Join";
   openButton.onclick=openAccount;
+  if(adminTool)adminTool.style.display="none";
+ }
+}
+async function runCjAuthCheck(){
+ const button=document.getElementById("cjAuthCheckButton");
+ const status=document.getElementById("cjAuthCheckStatus");
+ if(!button||!status)return;
+ button.disabled=true;
+ button.textContent="Checking CJ…";
+ status.textContent="Checking the CJ connection securely on the server. Please wait.";
+ status.style.color="var(--navy)";
+ try{
+  const response=await fetch("/api/cj-auth-check",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   credentials:"same-origin",
+   body:"{}"
+  });
+  const data=await response.json().catch(()=>({error:"The server returned an unreadable response."}));
+  if(!response.ok||data.connected!==true)throw new Error(data.error||"CJ authentication could not be confirmed.");
+  status.textContent="Connected: "+(data.message||"CJ authentication succeeded.")+
+   (data.accessTokenExpiresAt?" Access token expiry: "+data.accessTokenExpiresAt+".":"");
+  status.style.color="#167044";
+ }catch(error){
+  status.textContent="Not connected: "+(error.message||"The test could not be completed.");
+  status.style.color="#b42318";
+ }finally{
+  button.disabled=false;
+  button.textContent="Test CJ connection";
  }
 }
 async function signOut(){
