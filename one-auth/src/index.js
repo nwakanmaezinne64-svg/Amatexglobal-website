@@ -52,6 +52,7 @@ function safeReturn(env) { return (env.APP_ORIGIN || "https://amatexglobal.com")
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/market/")) return handleMarketRequest(request, env, url);
     if (!url.pathname.startsWith("/api/auth/")) return json({ error: "not_found" }, 404);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "Access-Control-Allow-Origin": env.APP_ORIGIN || url.origin,
