@@ -29,9 +29,9 @@ export async function handleStaffRequest(req,env,url){
  const now=Math.floor(Date.now()/1000);
  if(action==="revoke"){
   const id=String(body.assignmentId||"");
-  const assignment=await env.DB.prepare("SELECT id,role_id FROM staff_assignments WHERE id=? AND user_id=? AND status='active'").bind(id,target.id).first();
+  const assignment=await env.DB.prepare("SELECT a.id,a.role_id,r.rank FROM staff_assignments a JOIN staff_roles r ON r.id=a.role_id WHERE a.id=? AND a.user_id=? AND a.status='active'").bind(id,target.id).first();
   if(!assignment)return json({error:"active_assignment_not_found"},404);
-  if(!owner&&assignment.role_id==="administration-1")return json({error:"owner_only_action"},403);
+  if(!owner&&(assignment.role_id==="administration-1"||assignment.rank<8))return json({error:"owner_only_action"},403);
   await env.DB.prepare("UPDATE staff_assignments SET status='revoked',revoked_by=?,revoked_at=? WHERE id=?").bind(user.id,now,id).run();
   await env.DB.prepare("INSERT INTO staff_audit_log (id,actor_id,target_user_id,action,role_id,details,created_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(),user.id,target.id,"revoke",assignment.role_id,"Staff appointment revoked",now).run();
   return json({ok:true,message:"Appointment revoked."});
