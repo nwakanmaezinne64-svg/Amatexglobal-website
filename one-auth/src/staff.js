@@ -39,7 +39,7 @@ export async function handleStaffRequest(req,env,url){
  const roleId=String(body.roleId||"");
  const role=await env.DB.prepare("SELECT id,title,rank FROM staff_roles WHERE id=?").bind(roleId).first();
  if(!role)return json({error:"position_not_found"},404);
- if(!owner&&(roleId==="administration-1"||role.rank<5))return json({error:"owner_approval_required_for_this_position"},403);
+ if(!owner&&(roleId==="administration-1"||role.rank<8))return json({error:"owner_approval_required_for_this_position"},403);
  const existing=await env.DB.prepare("SELECT id FROM staff_assignments WHERE user_id=? AND role_id=? AND status='active'").bind(target.id,roleId).first();
  if(existing)return json({error:"member_already_has_this_position"},409);
  const id=crypto.randomUUID();
