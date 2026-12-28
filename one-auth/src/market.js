@@ -41,7 +41,9 @@ export async function handleMarketRequest(request,env,url){
  if(path==="orders"&&request.method==="GET"){
   const user=await member(request,env);if(!user)return json({error:"Sign in to view your orders."},401);
   const result=await env.DB.prepare("SELECT id,listing_id,buyer_id,seller_id,listing_title,unit_price_minor,currency,quantity,status,tracking_carrier,tracking_reference,created_at,updated_at FROM market_orders WHERE buyer_id=? OR seller_id=? ORDER BY created_at DESC LIMIT 60").bind(user.id,user.id).all();
-  return json({orders:result.results||[],userId:user.id});
+  const orders=result.results||[]; let events=[];
+  if(orders.length){const marks=orders.map(()=>"?").join(",");const eventResult=await env.DB.prepare("SELECT order_id,status,note,created_at FROM market_order_events WHERE order_id IN ("+marks+") ORDER BY created_at ASC").bind(...orders.map(o=>o.id)).all();events=eventResult.results||[];}
+  return json({orders,events,userId:user.id});
  }
  if(path==="orders"&&request.method==="POST"){
   if(!sameOrigin(request,env))return json({error:"Request origin not allowed."},403);
