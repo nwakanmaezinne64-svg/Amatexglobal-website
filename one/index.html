@@ -51,7 +51,31 @@
  <article class="feature"><span class="eyebrow">Nigeria community</span><b>Building stronger local discovery</b><p>We are preparing a clearer Nigeria-focused experience for local sellers, buyers and service providers. Listings and delivery details will be shown only when verified.</p><small>27 December 2026</small></article>
  <article class="feature"><span class="eyebrow">Service notice</span><b>Updates to connected features</b><p>Some marketplace, payment and account features are still being integrated. Please rely on the status shown inside each service until its launch is confirmed.</p><small>27 December 2026</small></article>
 </section>
-<section id="market" class="panel"><button class="back" data-home>← Home</button><h2>Country Market</h2><p class="lead">A place for local sellers and international buyers.</p><div class="feature"><b>Browse by country</b><p>Explore products by market, category and seller location.</p></div><div class="feature"><b>Seller storefronts</b><p>Product photos, descriptions, stock status and seller information.</p></div><div class="feature"><b>Request to buy</b><p>Ask a seller to confirm availability, final price and delivery before placing an order.</p></div><span class="demo">Preview — seller accounts and checkout are not connected</span></section>
+<section id="market" class="panel"><button class="back" data-home>← Home</button><h2>Country Market</h2><p class="lead">A place for local sellers and international buyers.</p><div class="feature"><b>Browse by country</b><p>Explore products by market, category and seller location.</p></div><div class="feature"><b>Seller storefronts</b><p>Product photos, descriptions, stock status and seller information.</p></div><div class="feature"><b>Request to buy</b><p>Ask a seller to confirm availability, final price and delivery before placing an order.</p></div><div class="feature">
+ <span class="eyebrow">Live marketplace</span><b>Browse active listings</b>
+ <p id="market-status" class="notice" role="status">Connecting to the ONE marketplace…</p>
+ <button id="market-refresh" class="action" type="button">Refresh listings & orders</button>
+ <div id="market-listings" aria-live="polite"></div>
+ </div>
+ <div class="feature">
+ <b>Publish a product listing</b><p>Sign in with Google first. Add accurate product details and stock availability.</p>
+ <form id="market-listing-form" style="display:grid;gap:9px">
+ <input name="title" required minlength="3" maxlength="120" placeholder="Product title" style="padding:11px;border:1px solid var(--line);border-radius:9px">
+ <textarea name="description" required minlength="10" maxlength="2000" placeholder="Product description" rows="3" style="padding:11px;border:1px solid var(--line);border-radius:9px"></textarea>
+ <input name="category" required maxlength="60" placeholder="Category (e.g. Electronics)" style="padding:11px;border:1px solid var(--line);border-radius:9px">
+ <input name="country" required maxlength="80" placeholder="Seller country" style="padding:11px;border:1px solid var(--line);border-radius:9px">
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+ <select name="currency" style="padding:11px;border:1px solid var(--line);border-radius:9px"><option>USD</option><option>EUR</option><option>GBP</option><option>NGN</option><option>LYD</option></select>
+ <input name="price" required type="number" min="0.01" step="0.01" placeholder="Price" style="padding:11px;border:1px solid var(--line);border-radius:9px">
+ </div>
+ <input name="quantity" required type="number" min="1" step="1" placeholder="Available quantity" style="padding:11px;border:1px solid var(--line);border-radius:9px">
+ <input name="imageUrl" type="url" maxlength="1000" placeholder="Product image URL (optional)" style="padding:11px;border:1px solid var(--line);border-radius:9px">
+ <button class="action" type="submit">Publish listing</button>
+ </form>
+ <small class="plan-note">Image URL listings are supported initially; direct photo uploads will require secure file storage. No checkout or payment is enabled.</small>
+ </div>
+ <div class="feature"><b>My orders & delivery tracking</b><p>Buyers can see order requests. Sellers can update accepted, preparing, shipped and delivered status and add a carrier tracking reference.</p><div id="market-orders" aria-live="polite"></div></div>
+ </section>
 <section id="tourism" class="panel"><button class="back" data-home>← Home</button><h2>ONE TOURISM</h2><p class="lead">Discover places, culture and travel experiences.</p><div class="feature"><b>Explore destinations</b><p>Browse destination guides, attractions, cultural experiences and local activities.</p></div><div class="feature"><b>Stays and travel services</b><p>Find accommodation providers, tour operators and travel information. Availability and bookings require verified partners.</p></div><div class="feature"><b>Local tourism businesses</b><p>Promote responsible tourism, local guides and community businesses.</p></div><span class="demo">Preview — travel listings and bookings not connected</span></section>
 <section id="realestate" class="panel"><button class="back" data-home>← Home</button><h2>ONE REAL ESTATE</h2><p class="lead">Explore property opportunities and connect with property professionals.</p><div class="feature"><b>Property listings</b><p>Browse homes, land, commercial spaces and rentals with photos and clear property details.</p></div><div class="feature"><b>Agents and developers</b><p>Discover agent and developer profiles, business details and enquiry options.</p></div><div class="feature"><b>Property enquiries</b><p>Contact listing providers to verify ownership, availability, location, terms and documentation before making decisions.</p></div><span class="demo">Preview — listings, verification and transactions not connected</span></section>
 <section id="human" class="panel"><button class="back" data-home>← Home</button><h2>ONE HUMAN</h2><p class="lead">Let your skills open doors.</p><div class="feature"><b>Showcase your talent</b><p>Teaching, design, writing, translation, photography, technology, agriculture and more.</p></div><div class="feature"><b>Build a portfolio</b><p>Present samples, experience and the services you can offer.</p></div><span class="demo">Preview — profiles and bookings not connected</span></section>
@@ -165,5 +189,6 @@ if(languageSelect){languageSelect.addEventListener('change',()=>{const code=lang
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/one/sw.js').catch(()=>{}));}
 (function(){const m=document.querySelector('meta[name="cf-web-analytics-token"]');const t=m&&m.content.trim();if(!t||document.querySelector('script[data-amatex-analytics]'))return;const s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon=JSON.stringify({token:t});s.dataset.amatexAnalytics='true';document.head.appendChild(s);})();
 </script>
+<script src="/one/market.js" defer></script>
 </body>
 </html>
