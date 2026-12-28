@@ -10,3 +10,4 @@ migrations_dir = "migrations"
 
 [vars]
 APP_ORIGIN = "https://amatexglobal.com"
+ADMIN_EMAIL = "nwakanmaezinne64@gmail.com"
