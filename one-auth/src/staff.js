@@ -15,7 +15,7 @@ export async function handleStaffRequest(req,env,url){
  if(!owner&&!coadmin)return json({error:"staff_admin_access_required"},403);
  if(req.method==="GET"){
   const [positions,people]=await Promise.all([
-   env.DB.prepare("SELECT id,department,department_name,title,rank FROM staff_roles ORDER BY department,rank").all(),
+   env.DB.prepare("SELECT id,department,department_name,title,position_no,rank FROM staff_roles ORDER BY position_no").all(),
    env.DB.prepare("SELECT u.id AS user_id,u.email,u.display_name,a.id AS assignment_id,a.role_id,r.title,r.department,r.department_name,a.status,a.appointed_at FROM users u LEFT JOIN staff_assignments a ON a.user_id=u.id AND a.status='active' LEFT JOIN staff_roles r ON r.id=a.role_id ORDER BY u.created_at DESC LIMIT 300").all()
   ]);
   return json({ok:true,viewer:{email:user.email,owner,coadmin},positions:positions.results||[],members:people.results||[]});
