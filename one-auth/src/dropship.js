@@ -17,7 +17,7 @@ export async function handleDropshipRequest(request,env,url){
   const raw=payload.data.productList||payload.data.list||[];
   const products=raw.map(p=>({id:p.id||p.pid,name:p.nameEn||p.productNameEn||p.productName||"Product",sku:p.sku||p.productSku||"",image:p.bigImage||p.productImage||"",price:Number(p.sellPrice||0),category:p.categoryName||"",countryCode:p.countryCode||country||""})).filter(p=>p.id&&p.image&&Number.isFinite(p.price));
   const result=json({connected:true,products,total:Number(payload.data.total||products.length),page,pageSize:size});
-  if(cache){const cached=new Response(result.body,{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=300"}});await cache.put(cacheKey,cached.clone());}
+  if(cache){const cached=new Response(JSON.stringify({connected:true,products,total:Number(payload.data.total||products.length),page,pageSize:size}),{status:200,headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=300"}});await cache.put(cacheKey,cached.clone());}
   return result;
  }catch(error){return fail(error.message||"Supplier catalogue unavailable.",502);}
 }
