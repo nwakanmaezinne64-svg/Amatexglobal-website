@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AmatexGlobal | Product Catalogue</title>
+<meta name="description" content="Browse the AmatexGlobal product showcase.">
+<style>
+:root{color-scheme:light;--ink:#191919;--muted:#666;--line:#dededb;--paper:#faf9f6;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Arial,sans-serif;background:var(--paper);color:var(--ink)}
+header{background:#171717;color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header a{color:white;text-decoration:none;font-size:14px}header strong{letter-spacing:.12em}main{max-width:1180px;margin:auto;padding:0 24px 48px}
+.hero{padding:54px 0 28px;border-bottom:1px solid var(--line)}h1{font-size:clamp(34px,6vw,66px);line-height:1.05;letter-spacing:-.045em;margin:0 0 12px}p{margin:0 0 12px}h2{font-size:22px;margin:0 0 14px}small,.muted{color:var(--muted)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:24px 0}.toolbar label{flex:1;min-width:160px}.toolbar .btn{flex:none}label{display:grid;gap:6px;font-weight:bold;font-size:13px}
+input,select,textarea,button{font:inherit}input,select,textarea{border:1px solid #b9b9b5;border-radius:6px;background:white;color:var(--ink);padding:12px;width:100%}textarea{resize:vertical}button,.btn{border:1px solid #222;border-radius:6px;background:#222;color:white;padding:11px 16px;cursor:pointer;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;justify-content:center;min-height:44px}button.secondary{background:white;color:#222}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #607d8b;outline-offset:3px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:18px}.product{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:white;display:flex;flex-direction:column}.photo{aspect-ratio:4/3;background:#eae9e5;display:grid;place-items:center;overflow:hidden;color:#777;font-size:13px}.photo img{width:100%;height:100%;object-fit:contain;background:white}.detail{padding:16px;flex:1}.detail h3{font-size:17px;margin:6px 0 10px;overflow-wrap:anywhere}.detail p{font-size:14px;color:#535353;white-space:pre-wrap;overflow-wrap:anywhere}.category{font-size:12px;color:#626262}.empty{border:1px dashed #aaa;background:white;border-radius:10px;min-height:180px;display:grid;place-content:center;text-align:center;padding:28px}.panel{margin-top:26px;padding:22px;background:white;border:1px solid var(--line);border-radius:12px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.wide{grid-column:1/-1}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.notice{padding:14px;border-left:3px solid #444;background:#f0f0ed;margin:16px 0;font-size:14px}.status{min-height:24px;font-size:14px;margin-top:12px}footer{padding:20px 5%;border-top:1px solid var(--line);color:#666;font-size:13px}[hidden]{display:none!important}@media(max-width:560px){main{padding:0 16px 32px}.hero{padding:36px 0 20px}.fields{grid-template-columns:1fr}.wide{grid-column:auto}.toolbar>*{width:100%}.panel{padding:16px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><strong>AMATEXGLOBAL</strong><nav aria-label="Main"><a href="/">Main website</a></nav></header>
+<main>
+<section class="hero"><h1>Product catalogue.</h1><p class="muted">Explore a curated showcase of products. This catalogue is for viewing only.</p><button id="toggle" type="button" class="secondary">Create a local preview</button></section>
+<section id="editor" class="panel" hidden>
+<div class="row"><h2>Local catalogue editor</h2><button type="button" class="secondary" id="exit">Close editor</button></div>
+<p class="notice">Drafts are saved in this browser only, not published to the website. Use your own product information and images you have permission to use.</p>
+<form id="form">
+<div class="fields">
+<label>Product name<input name="name" required maxlength="120" placeholder="e.g. Desk lamp"></label>
+<label>Category<input name="category" required maxlength="60" placeholder="e.g. Home"></label>
+<label class="wide">Description<textarea name="description" maxlength="1200" rows="3" placeholder="Product details"></textarea></label>
+<label>Price label (optional)<input name="price" maxlength="35" placeholder="e.g. $25.00"></label>
+<label>Product image (optional)<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+</div>
+<div class="actions"><button type="submit" id="save">Add product</button><button type="button" id="cancel" class="secondary" hidden>Cancel edit</button><button class="secondary" id="export" type="button">Export draft JSON</button></div>
+</form>
+<p role="status" id="status" class="status"></p>
+</section>
+<section aria-label="Products">
+<div class="toolbar"><label>Search products<input id="search" type="search" placeholder="Name or description"></label><label>Category<select id="category"><option value="">All categories</option></select></label></div>
+<div class="row"><h2 id="listTitle">Published products</h2><span class="muted" id="count" aria-live="polite"></span></div>
+<div id="grid" class="grid"></div>
+<div class="empty" id="empty" hidden><strong id="emptyTitle">No products listed yet.</strong><p class="muted" id="emptyText">Check back when product information becomes available.</p></div>
+</section>
+</main>
+<footer>© AMATEXGLOBAL. Display catalogue only — no ordering, payment or supplier fulfilment.</footer>
+<script>
+"use strict";
+// Add verified, owner-supplied public catalogue entries to this array.
+// Each entry: {id, name, category, description, price, image}.
+const publishedProducts = [];
+const key = "amatexglobal-manual-catalogue-v1";
+const $ = id => document.getElementById(id);
+let drafts = [], localMode = false, editing = null;
+const form = $("form");
+function text(value, limit){return String(value ?? "").trim().slice(0,limit)}
+function validImage(value){return typeof value==="string" && (/^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(value)||/^https:\/\//i.test(value)) ? value : ""}
+function normalize(value){return {id:text(value.id,100),name:text(value.name,120),category:text(value.category,60),description:text(value.description,1200),price:text(value.price,35),image:validImage(value.image)}}
+try {const data=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(data))drafts=data.filter(x=>x && typeof x==="object").map(normalize).filter(x=>x.id&&x.name&&x.category)} catch { drafts=[] }
+function status(msg){$("status").textContent=msg}
+function persist(next){try{localStorage.setItem(key,JSON.stringify(next));drafts=next;return true}catch{status("Browser storage is full or unavailable. Remove an image or try a smaller file.");return false}}
+function node(tag, cls, value){const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el}
+function resetForm(){editing=null;form.reset();$("save").textContent="Add product";$("cancel").hidden=true}
+function setMode(next){localMode=next;$("editor").hidden=!next;$("toggle").hidden=next;$("listTitle").textContent=next?"Local draft products":"Published products";$("search").value="";$("category").value="";resetForm();render()}
+function render(){
+const products=localMode?drafts:publishedProducts;const chosen=$("category").value;const categories=[...new Set(products.map(p=>p.category))].sort((a,b)=>a.localeCompare(b));
+$("category").replaceChildren(new Option("All categories",""),...categories.map(c=>new Option(c,c)));$("category").value=categories.includes(chosen)?chosen:"";
+const term=$("search").value.trim().toLowerCase(), cat=$("category").value;
+const items=products.filter(p=>(!cat||p.category===cat)&&[p.name,p.category,p.description].join(" ").toLowerCase().includes(term));
+$("count").textContent=items.length+" product"+(items.length===1?"":"s");$("grid").replaceChildren();$("empty").hidden=items.length>0;
+$("emptyTitle").textContent=products.length?"No matching products.":"No products listed yet.";
+$("emptyText").textContent=products.length?"Try a different search or category.":localMode?"Add your first product using the editor above.":"Check back when product information becomes available.";
+for(const p of items){
+const card=node("article","product"), photo=node("div","photo");const image=validImage(p.image);
+if(image){const img=node("img");img.alt=p.name;img.loading="lazy";img.referrerPolicy="no-referrer";img.src=image;img.addEventListener("error",()=>photo.replaceChildren(node("span","","Image unavailable")));photo.append(img)}else photo.append(node("span","","No image provided"));
+const body=node("div","detail");body.append(node("span","category",p.category),node("h3","",p.name));if(p.price)body.append(node("strong","",p.price));if(p.description)body.append(node("p","",p.description));
+if(localMode){const controls=node("div","actions");const edit=node("button","secondary","Edit"), del=node("button","secondary","Remove");edit.type=del.type="button";edit.onclick=()=>{editing=p.id;for(const field of ["name","category","description","price"])form.elements[field].value=p[field];form.elements.image.value="";$("save").textContent="Save changes";$("cancel").hidden=false;form.elements.name.focus()};del.onclick=()=>{if(!confirm("Remove this draft product?"))return;if(persist(drafts.filter(x=>x.id!==p.id))){if(editing===p.id)resetForm();render();status("Draft removed.")}};controls.append(edit,del);body.append(controls)}
+card.append(photo,body);$("grid").append(card)
+}}
+function readImage(file){return new Promise((resolve,reject)=>{if(!file)return resolve("");if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>800000)return reject(new Error("Choose a JPG, PNG, WebP or GIF under 800 KB."));const reader=new FileReader();reader.onload=()=>resolve(validImage(reader.result));reader.onerror=()=>reject(new Error("Could not read image."));reader.readAsDataURL(file)})}
+form.addEventListener("submit",async e=>{e.preventDefault();if(!localMode)return;const save=$("save");save.disabled=true;try{const id=editing;const old=drafts.find(p=>p.id===id);const fields=new FormData(form);const image=await readImage(form.elements.image.files[0]);const entry=normalize({id:id||crypto.randomUUID(),name:fields.get("name"),category:fields.get("category"),description:fields.get("description"),price:fields.get("price"),image:image||old?.image||""});if(!entry.name||!entry.category){status("Enter a product name and category.");return}const next=id?drafts.map(p=>p.id===id?entry:p):[...drafts,entry];if(persist(next)){resetForm();render();status("Product saved in this browser.")}}catch(err){status(err.message)}finally{save.disabled=false}});
+$("toggle").onclick=()=>setMode(true);$("exit").onclick=()=>setMode(false);$("cancel").onclick=()=>{resetForm();status("")};$("search").oninput=render;$("category").onchange=render;
+$("export").onclick=()=>{const file=new Blob([JSON.stringify(drafts,null,2)],{type:"application/json"});const url=URL.createObjectURL(file);const a=node("a");a.href=url;a.download="amatexglobal-catalogue-drafts.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Draft exported. This does not publish products.")};
+render();
+</script>
+</body></html>
