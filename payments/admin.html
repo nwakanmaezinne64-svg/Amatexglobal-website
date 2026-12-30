@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>PayPal connection | AmatexGlobal Administration</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#18263b;font:16px/1.5 system-ui,Arial,sans-serif}header{background:#102847;color:white;padding:18px 24px}header a{color:white;text-decoration:none;font-weight:800}main{max-width:720px;margin:42px auto;padding:0 20px}h1{font-size:32px;line-height:1.15;margin:0 0 12px}section{background:white;border:1px solid #d7e1ee;border-radius:16px;padding:24px;margin:22px 0;box-shadow:0 5px 18px #10284709}h2{margin:0;font-size:20px}p{margin:12px 0;color:#4b5c72}button{background:#0967dc;color:white;border:0;border-radius:10px;padding:13px 18px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}a{color:#0967dc}#status{padding:14px;border-radius:10px;background:#eef4fc;white-space:pre-wrap;overflow-wrap:anywhere}#status[data-state="fail"]{background:#fff0ee;color:#9a251d}#status[data-state="ok"]{background:#e7f6ed;color:#156034}.minor{font-size:13px}code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><a href="/">AMATEXGLOBAL</a></header>
+<main>
+<h1>PayPal connection</h1>
+<p>Administrator-only setup verification for the AmatexGlobal website.</p>
+<section>
+<h2>Check API authentication</h2>
+<p>Use your existing PayPal application credentials stored in Cloudflare. The test does not create an order, collect a payment or disclose any credential.</p>
+<p id="status" role="status" aria-live="polite">Checking your administrator session…</p>
+<button id="test" type="button" disabled>Test PayPal connection</button>
+<p class="minor">If you are not signed in, <a href="/">return to AmatexGlobal and sign in</a> with your existing administrator account, then reopen this page.</p>
+</section>
+<section>
+<h2>Production checkout is not active</h2>
+<p>A successful authentication test is only the first step. Before customers pay, merchant eligibility, approved products, final shipping and taxes, secure order creation and capture, payment recording, and fulfilment must be verified.</p>
+<p class="minor">Expected Cloudflare Production secrets: <code>PAYPAL_CLIENT_ID</code> and <code>PAYPAL_CLIENT_SECRET</code>. Optional variable <code>PAYPAL_ENV</code> selects <code>live</code> (default) or <code>sandbox</code>. Do not paste credentials here.</p>
+</section>
+</main>
+<script>
+const button = document.getElementById("test");
+const status = document.getElementById("status");
+function show(message, state) { status.textContent = message; status.dataset.state = state || ""; }
+async function checkAdmin() {
+  try {
+    const response = await fetch("/api/me", {credentials:"same-origin", cache:"no-store"});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Please sign in first.");
+    if (data.member?.role !== "admin") throw new Error("An administrator account is required.");
+    show("Administrator session verified. Ready to test PayPal.");
+    button.disabled = false;
+  } catch (error) {
+    show("Unable to verify administrator session. " + (error instanceof SyntaxError ? "The member API returned an unreadable response." : error.message), "fail");
+  }
+}
+button.addEventListener("click", async () => {
+  button.disabled = true;
+  show("Testing secure PayPal API authentication…");
+  try {
+    const response = await fetch("/api/paypal-auth-check", {
+      method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:"{}"
+    });
+    const data = await response.json().catch(() => {throw new Error("Payment endpoint returned an unreadable response. Check the Pages deployment.");});
+    if (!response.ok || data.connected !== true) throw new Error(data.error || "Could not verify authentication.");
+    show("API authentication successful (" + data.mode + "). Checkout is not yet enabled.", "ok");
+  } catch (error) {
+    show("Not verified: " + error.message, "fail");
+  } finally {button.disabled = false;}
+});
+checkAdmin();
+</script>
+</body>
+</html>
