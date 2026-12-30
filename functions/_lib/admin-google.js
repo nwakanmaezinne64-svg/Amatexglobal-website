@@ -27,7 +27,12 @@ function redirect(location, cookies = []) {
 function fail(reason) {
   return redirect(SIGNIN + "?google=" + reason, [txCookie("", 0)]);
 }
-function configured(env) { return env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.DB; }
+// Google OAuth client IDs are identifiers, not URLs. Accept an accidentally pasted HTTPS prefix only for a valid Google web client ID.
+function googleClientId(env) {
+  const value = String(env.GOOGLE_CLIENT_ID || "").trim().replace(/^https:\/\//i, "");
+  return /^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(value) ? value : "";
+}
+function configured(env) { return Boolean(googleClientId(env) && env.GOOGLE_CLIENT_SECRET && env.DB); }
 function parseTx(request) {
   const value = readCookie(request, COOKIE);
   if (!value || value.length > 220) return null;
@@ -47,7 +52,7 @@ export async function startGoogle({ request, env }) {
   const challenge = b64url(await crypto.subtle.digest("SHA-256", encoder.encode(verifier)));
   const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   auth.search = new URLSearchParams({
-    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: CALLBACK,
+    client_id: googleClientId(env), redirect_uri: CALLBACK,
     response_type: "code", scope: "openid email", state, nonce,
     code_challenge: challenge, code_challenge_method: "S256",
     prompt: "select_account", access_type: "online"
@@ -98,13 +103,13 @@ export async function finishGoogle({ request, env }) {
     const response = await fetch("https://oauth2.googleapis.com/token", {
       method:"POST", redirect:"error", headers:{"Content-Type":"application/x-www-form-urlencoded"},
       body:new URLSearchParams({
-        code, client_id:env.GOOGLE_CLIENT_ID, client_secret:env.GOOGLE_CLIENT_SECRET,
+        code, client_id:googleClientId(env), client_secret:env.GOOGLE_CLIENT_SECRET,
         redirect_uri:CALLBACK, grant_type:"authorization_code", code_verifier:tx.verifier
       }), signal:AbortSignal.timeout(12000)
     });
     if (!response.ok) return fail("exchange_failed");
     const tokens = await response.json();
-    email = await verifyGoogleToken(tokens.id_token, env.GOOGLE_CLIENT_ID, tx.nonce);
+    email = await verifyGoogleToken(tokens.id_token, googleClientId(env), tx.nonce);
   } catch { return fail("identity_failed"); }
 
   try {
