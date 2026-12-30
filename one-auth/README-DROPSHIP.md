@@ -13,3 +13,9 @@ This release provides the separate public catalogue, supplier product search, co
 - Token flow: https://developers.cjdropshipping.com/en/api/api2/api/auth.html
 - Product sync: https://developers.cjdropshipping.com/en/api/start/Products-Synchronization-Processing.html
 - Orders: https://developers.cjdropshipping.com/en/api/start/Orders-Synchronization-Processing.html
+
+## Administrator checkout rehearsal
+Visit /payments/checkout-test after signing in as the authorized administrator. It uses CJ variant inventory and freight estimates for one reviewed product variant (1–5 units) and a synthetic delivery address. Quote totals are stored in D1 and derived from the published price; this is not a final customer shipping or tax quote. The table cj_checkout_tests is created on the first successful quote.
+For a PayPal rehearsal, add separate sandbox application secrets PAYPAL_SANDBOX_CLIENT_ID and PAYPAL_SANDBOX_CLIENT_SECRET to the CJ backend Worker (not the Pages project). The server uses the sandbox API host exclusively; do not copy live credentials into these names. A sandbox buyer account can approve and then the administrator can capture the recorded sandbox order. No supplier order is created. Production checkout remains disabled.
+Run mocked unit and integration tests with: node --test one-auth/tests/checkout.test.mjs
+Before approving live checkout: verify current merchant country/eligibility, exact approved variant pricing, stock, final shipping with address and taxes/duties, customer terms, refunds, live payment and order reconciliation, security/rate limits, and fulfilment review with a tested order workflow. Do not collect payments until these gates have been addressed.

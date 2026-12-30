@@ -1,3 +1,4 @@
+import { handleCheckout } from "./checkout.js";
 const BASE = "https://developers.cjdropshipping.com/api2.0/v1";
 const ORIGIN = "https://amatexglobal.com";
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
@@ -54,6 +55,14 @@ async function cjGet(env,path){
   if(!res.ok||![0,200].includes(Number(payload.code))||payload.result===false||!payload.data)throw new Error("CJ did not accept the catalogue request. Check account authorization.");
   return payload.data;
 }
+async function cjPost(env,path,body){
+  const accessToken=await token(env);
+  const res=await cjFetch(path,{method:"POST",headers:{"CJ-Access-Token":accessToken,Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(res.status===401){cachedToken=null;throw new Error("CJ rejected the access token. Please try again.");}
+  const payload=await res.json();
+  if(!res.ok||![0,200].includes(Number(payload.code))||payload.result===false||!payload.data)throw new Error("CJ did not accept the freight request.");
+  return payload.data;
+}
 function imageURL(v){try{const url=new URL(String(v||""));return url.protocol==="https:"&&url.href.length<=2000?url.href:null;}catch{return null;}}
 function money(v){if(typeof v!=="string"&&typeof v!=="number")return null;const s=String(v).trim();if(!/^\d+(\.\d{1,4})?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)&&n>0&&n<=1000000?n:null;}
 function product(p,country=""){
@@ -106,6 +115,11 @@ export async function handleDropshipRequest(request,env,url){
       query+=" ORDER BY updated_at DESC LIMIT 100";
       try{const rows=await env.DB.prepare(query).bind(...args).all();return json({connected:true,products:rows.results||[],total:(rows.results||[]).length});}
       catch{return json({connected:true,products:[],total:0,setupRequired:true,message:"No approved catalogue initialized."});}
+    }
+    if(/^\/api\/dropship\/admin\/checkout\/(status|variants|inventory|quote|create|capture)$/.test(path)){
+      const admin=await requireAdmin(request,env);
+      if(!admin)return fail("Sign in with the authorized AmatexGlobal administrator account.",401);
+      return await handleCheckout(request,env,url,admin,cjGet,cjPost);
     }
     if(!["/api/dropship/catalogue","/api/dropship/admin/products"].includes(path)&&!/^\/api\/dropship\/admin\/products\/[0-9a-f-]{36}$/i.test(path))return fail("Dropshipping endpoint not found.",404);
     const admin=await requireAdmin(request,env);
