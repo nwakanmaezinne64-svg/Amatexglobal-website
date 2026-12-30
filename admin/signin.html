@@ -35,7 +35,7 @@ const status = document.getElementById("status");
 const password = document.getElementById("password");
 function show(message, state) {status.textContent=message;status.dataset.state=state||"";}
 const googleErrors = {
-  setup_required: "Google sign-in is awaiting server configuration. You can still sign in with your AmatexGlobal password.",
+  setup_required: "Google sign-in is awaiting server configuration. Configure Google OAuth in the Cloudflare Pages production environment, then deploy again. You can still use an existing AmatexGlobal administrator password.",
   expired: "Google sign-in expired or could not be verified. Please try again.",
   cancelled: "Google sign-in was cancelled.",
   exchange_failed: "Google sign-in could not complete. Check the authorized OAuth redirect URI and credentials.",
