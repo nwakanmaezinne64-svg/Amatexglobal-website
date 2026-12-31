@@ -18,7 +18,7 @@ migrations_dir = "migrations"
 crons = ["*/5 * * * *"]
 
 [vars]
-AUTO_SANDBOX_CAPTURE = "false"
+AUTO_SANDBOX_CAPTURE = "true"
 APP_ORIGIN = "https://amatexglobal.com"
 ADMIN_EMAIL = "nwakanmaezinne64@gmail.com"
 
