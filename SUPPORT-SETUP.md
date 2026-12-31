@@ -6,4 +6,4 @@ The Pages function /api/support uses the existing member database (D1 DB binding
 
 Run local tests with Node 22.13+: node --test tests/support.test.mjs. After deployment confirm an unsigned visitor gets 401, then use two authorized test customer accounts and an authorized administrator to verify private messaging and replies before real customer use. Do not send real personal/payment data during testing. Regular account controls govern access; restrict administrator roles to trusted staff. A future retention/deletion policy and moderation workflow should be established before broad rollout. Private here means restricted to the customer and authorized administrators; it is not end-to-end encrypted.
 
-No personal telephone number is published by this release.
+The owner has approved a public WhatsApp support contact. Click-to-chat links appear on the homepage, store, and support page; they open WhatsApp without automatically sending messages. No WhatsApp API, bot or message delivery integration is configured.
