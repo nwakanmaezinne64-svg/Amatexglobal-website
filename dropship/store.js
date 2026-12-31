@@ -41,5 +41,6 @@ $("order-form").addEventListener("submit",async event=>{
   finally{submitting=false;for(const id of ["order-city","order-notes","destination"])$(id).disabled=false;updateRequestButton();}
 });
 
+$("search").value=(new URLSearchParams(location.search).get("q")||"").slice(0,80);
 $("destination").addEventListener("change",destinationChanged);destinationChanged();
 $("search-form").addEventListener("submit",e=>{e.preventDefault();load();});$("country").addEventListener("change",load);$("sort").addEventListener("change",render);$("year").textContent=new Date().getFullYear();renderCart();load();checkOrderReadiness();window.addEventListener("focus",()=>{if(!submitting)checkOrderReadiness();});
