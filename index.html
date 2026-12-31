@@ -1175,9 +1175,9 @@ async function askAI(event){
  try{
    const resp=await fetch("/api/dropship/support-ai",{method:"POST",credentials:"omit",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({question})});
    const data=await resp.json();
-   if(typeof data.answer!=="string")throw new Error("Invalid response");
+   if(typeof data.reply!=="string")throw new Error("Invalid response");
    const label=data.mode==="ai"?"AmatexGlobal AI":data.mode==="guidance"?"AmatexGlobal guidance":"Service notice";
-   message.textContent=label+": "+data.answer;
+   message.textContent=label+": "+data.reply;
    input.value="";
  }catch{
    message.textContent="AI chat is currently unavailable. Please use the full live chat page or private customer support.";
