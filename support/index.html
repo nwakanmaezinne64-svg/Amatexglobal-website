@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>AmatexGlobal | Customer Support</title>
+<link rel="stylesheet" href="/support/support.css"></head>
+<body>
+<header><div class="header-inner"><a class="brand" href="/">AMATEX<span>GLOBAL</span></a><div class="header-actions"><a href="/dropship/">Store</a><a href="/" class="home-link">Home</a><button id="logout" class="outline" hidden>Sign out</button></div></div></header>
+<main>
+<div class="page-heading"><div><p class="eyebrow">AMATEXGLOBAL SUPPORT</p><h1 id="heading">Customer support</h1><p id="subtitle">Speak privately with the AmatexGlobal team.</p></div><button class="outline" id="refresh" hidden>Refresh</button></div>
+<p class="notice" id="notice" role="status" aria-live="polite">Checking your account…</p>
+<section class="signin" id="auth" hidden>
+  <div><h2>Welcome to your inbox</h2><p>Sign in with your existing AmatexGlobal membership, or create a customer account.</p><p class="muted">Your conversation is private between your account and authorised administrators.</p></div>
+  <form id="auth-form"><div class="tabs"><button type="button" id="login-mode" class="selected">Sign in</button><button type="button" id="register-mode">Create account</button></div><label id="name-label" hidden>Full name<input name="fullName" autocomplete="name" maxlength="100"></label><label>Email address<input name="email" type="email" required autocomplete="email" maxlength="254"></label><label>Password<input name="password" type="password" required autocomplete="current-password" maxlength="128"></label><button id="auth-submit" class="primary" type="submit">Sign in</button><a href="/admin/signin.html" class="small-link" target="_blank" rel="noopener">Administrator Google sign-in (new tab)</a><p class="muted">Return here after Google sign-in.</p></form>
+</section>
+<section id="desk" class="desk" hidden>
+ <aside id="inbox" class="inbox" hidden aria-label="Customer conversations">
+  <div class="inbox-header"><h2>Customer inbox</h2><label class="sr-only" for="search">Search customers</label><input id="search" type="search" placeholder="Search name or email" maxlength="100"><div class="pages"><button id="prev" class="outline" type="button">Previous</button><button id="next" class="outline" type="button">Next</button></div></div>
+  <div id="thread-list" class="thread-list"></div>
+ </aside>
+ <section id="conversation" class="chat" aria-label="Private conversation">
+  <div class="chat-header"><div class="avatar" id="avatar" aria-hidden="true">A</div><div class="conversation-name"><h2 id="thread-title">AmatexGlobal team</h2><p id="thread-subtitle">Private conversation</p></div><span id="chat-state" class="status-tag">Connected account</span></div>
+  <div id="messages" class="messages" aria-live="polite" aria-label="Conversation messages"></div>
+  <p id="empty" class="empty">Send a message to our support team.</p>
+  <button id="older" type="button" class="outline older" hidden>Load earlier messages</button>
+  <form id="compose" class="compose" hidden><label for="message">Your message</label><textarea id="message" maxlength="2000" rows="3" placeholder="How can we help?" required></textarea><div class="compose-row"><span class="muted" id="count">0 / 2000</span><button class="primary" id="send" type="submit">Send message</button></div><p class="muted safety">Never send passwords, verification codes, payment-card details or secret API keys.</p></form>
+ </section>
+</section>
+<p class="footer">Private messaging · Messages refresh while this page is open. Replies depend on administrator availability.</p>
+</main><script src="/support/support.js" defer></script></body></html>
