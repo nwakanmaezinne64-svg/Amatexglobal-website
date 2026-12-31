@@ -1,4 +1,5 @@
 import { handleCheckout } from "./checkout.js";
+import { handleOrderRequest, isOrderRoute } from "./orders.js";
 const BASE = "https://developers.cjdropshipping.com/api2.0/v1";
 const ORIGIN = "https://amatexglobal.com";
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
@@ -105,6 +106,7 @@ async function connection(env){
 export async function handleDropshipRequest(request,env,url){
   try{
     const path=url.pathname,method=request.method;
+    if(isOrderRoute(path))return handleOrderRequest(request,env,url,requireAdmin);
     if(path==="/api/dropship/connection"&&method==="GET")return await connection(env);
     if(path==="/api/dropship/products"&&method==="GET"){
       if(!env.DB)return json({connected:false,products:[],error:"Catalogue database is not configured."},503);
