@@ -94,3 +94,16 @@ test("daily account limit prevents uncontrolled repeated requests and retries re
     assert.equal((await s.run("/orders","POST",{...input,requestKey:"33333333-3333-3333-3333-000000000000"})).status,200);
   }finally{s.close();}
 });
+
+test("public readiness is fail-closed until the owner initializes persistence and never exposes order data",async()=>{
+  const s=setup();
+  try{
+    assert.deepEqual((await s.run("/orders/status","GET",undefined,null)).body,{ready:false});
+    assert.equal((await s.run("/admin/orders","GET",undefined,adminToken)).status,200);
+    assert.deepEqual((await s.run("/orders/status","GET",undefined,null)).body,{ready:true});
+    await s.run("/orders","POST",input);
+    assert.deepEqual((await s.run("/orders/status","GET",undefined,null)).body,{ready:true});
+    s.sql.prepare("UPDATE cj_store_products SET status='draft'").run();
+    assert.deepEqual((await s.run("/orders/status","GET",undefined,null)).body,{ready:false});
+  }finally{s.close();}
+});

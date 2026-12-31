@@ -148,12 +148,22 @@ async function updateOrder(request,db,id,admin){
   return json({ok:true,id,status:to,paymentCollected:false,message:"Status recorded. No payment or supplier action was performed."});
 }
 export function isOrderRoute(path){
-  return path===BASE+"/orders"||path===BASE+"/admin/orders"||path.startsWith(BASE+"/admin/orders/");
+  return path===BASE+"/orders"||path===BASE+"/orders/status"||path===BASE+"/admin/orders"||path.startsWith(BASE+"/admin/orders/");
 }
 export async function handleOrderRequest(request,env,url,requireAdmin){
   try{
     const path=url.pathname,method=request.method;
     if(method!=="GET"&&request.headers.get("Origin")!==ORIGIN)reject("Request origin not allowed.",403);
+    if(path===BASE+"/orders/status"&&method==="GET"){
+      // No private data is returned. Fail closed until the administrator has
+      // initialized the additive D1 schema and the approved catalogue exists.
+      if(!env.DB)return json({ready:false});
+      try{
+        await env.DB.prepare("SELECT 1 FROM cj_order_requests LIMIT 1").first();
+        const published=await env.DB.prepare("SELECT 1 AS available FROM cj_store_products WHERE status=\'active\' AND price_minor>0 LIMIT 1").first();
+        return json({ready:Boolean(published?.available)});
+      }catch{return json({ready:false});}
+    }
     if(path===BASE+"/orders"){
       if(method!=="POST")reject("Method not allowed.",405);
       const member=await getMember(request);
