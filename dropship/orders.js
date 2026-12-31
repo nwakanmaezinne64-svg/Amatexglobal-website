@@ -5,7 +5,7 @@ const money=n=>"$"+(Number(n)/100).toFixed(2);
 const date=n=>n?new Date(n).toLocaleString():"—";
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
 function status(message,error=false){$("load-status").textContent=message;$("load-status").classList.toggle("error",error);}
-function clearSensitive(){authorized=false;for(const s of ["requested","processing","fulfilled","cancelled"])$(s).textContent="—";$("orders").replaceChildren(el("p","Sign in to view orders.","empty"));$("previous").disabled=true;$("next").disabled=true;$("page").textContent="—";}
+function clearSensitive(){authorized=false;$("automation-state").textContent="Sign in to see automation status.";$("automation-reviews").replaceChildren();for(const s of ["requested","processing","fulfilled","cancelled"])$(s).textContent="—";$("orders").replaceChildren(el("p","Sign in to view orders.","empty"));$("previous").disabled=true;$("next").disabled=true;$("page").textContent="—";}
 async function request(path="",options={}){
   const response=await fetch(base+path,{credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},cache:"no-store",...options});
   const data=await response.json().catch(()=>({error:"Order API not connected yet."}));
@@ -57,6 +57,25 @@ function render(orders){
     card.append(actions);root.append(card);
   }
 }
+async function loadAutomation(ticket){
+  try{
+    const r=await fetch("/api/dropship/admin/automation",{credentials:"same-origin",headers:{Accept:"application/json"},cache:"no-store"});
+    const data=await r.json();
+    if(ticket!==epoch)return;
+    if(!r.ok||!data.ok)throw Error(data.error||"Automation API not deployed.");
+    const h=data.health,age=h?.finished_at?Date.now()-h.finished_at:Infinity;
+    const last=h?.state==="running"&&Date.now()-h.started_at<360000?"Review running":h?.state==="ok"&&age<720000?"Review active":h?.state==="error"?"Last run failed — inspect Worker":"No recent successful run — check Worker deployment";
+    $("automation-state").textContent=last+" · "+data.pending+" awaiting intake review · Live fulfilment OFF · Sandbox auto-capture "+(data.sandboxAutoCapture?"ON":"OFF")+(h?.finished_at?" · Last run "+date(h.finished_at):"");
+    const list=$("automation-reviews");list.replaceChildren();
+    if(data.reviews.length){
+      list.append(el("h3","Reviewed requests (latest 50)"));
+      for(const review of data.reviews){
+        const block=el("article",undefined,"order");
+        block.append(el("strong","Order "+review.order_id),el("p",review.reason,"warn"),el("p","Reviewed "+date(review.reviewed_at),"meta"));list.append(block);
+      }
+    }
+  }catch(e){if(ticket!==epoch)return;$("automation-state").textContent=e.message;$("automation-reviews").replaceChildren();}
+}
 async function load(force=false){
   if((loading||editing)&&!force)return;
   const ticket=++epoch;loading=true;
@@ -70,6 +89,8 @@ async function load(force=false){
     $("page").textContent="Page "+page+" of "+lastPage+" · "+data.matched+" requests";
     $("previous").disabled=page<=1;$("next").disabled=page>=lastPage;
     render(data.orders);
+    await loadAutomation(ticket);
+    if(ticket!==epoch)return;
     status("Orders up to date · "+new Date().toLocaleTimeString()+" · Automatic refresh every 30 seconds.");
   }catch(e){if(ticket!==epoch)return;clearSensitive();status(e.message,true);}
   finally{if(ticket===epoch)loading=false;}
@@ -81,3 +102,4 @@ $("next").addEventListener("click",()=>{page++;editing=false;load(true);});
 setInterval(()=>{if(!document.hidden&&!editing)load();},30000);
 window.addEventListener("focus",()=>{if(!editing)load();});
 load();
+

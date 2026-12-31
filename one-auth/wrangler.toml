@@ -14,6 +14,11 @@ database_name = "amatexglobal-one-auth"
 database_id = "2ee4a7d0-3b2e-4729-9898-54e3d3888f1d"
 migrations_dir = "migrations"
 
+[triggers]
+crons = ["*/5 * * * *"]
+
 [vars]
+AUTO_SANDBOX_CAPTURE = "false"
 APP_ORIGIN = "https://amatexglobal.com"
 ADMIN_EMAIL = "nwakanmaezinne64@gmail.com"
+

@@ -1,4 +1,5 @@
 import { handleCheckout } from "./checkout.js";
+import { automationStatus } from "./automation.js";
 import { handleOrderRequest, isOrderRoute } from "./orders.js";
 const BASE = "https://developers.cjdropshipping.com/api2.0/v1";
 const ORIGIN = "https://amatexglobal.com";
@@ -106,6 +107,7 @@ async function connection(env){
 export async function handleDropshipRequest(request,env,url){
   try{
     const path=url.pathname,method=request.method;
+    if(path==="/api/dropship/admin/automation")return automationStatus(request,env,requireAdmin);
     if(isOrderRoute(path))return handleOrderRequest(request,env,url,requireAdmin);
     if(path==="/api/dropship/connection"&&method==="GET")return await connection(env);
     if(path==="/api/dropship/products"&&method==="GET"){
@@ -158,3 +160,4 @@ export async function handleDropshipRequest(request,env,url){
     return fail(safe.includes(e.message)?e.message:"CJ service or catalogue database unavailable. Please try again.");
   }
 }
+

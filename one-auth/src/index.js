@@ -1,6 +1,7 @@
 import { handleMarketRequest } from "./market.js";
 import { handleStaffRequest } from "./staff.js";
 import { handleDropshipRequest } from "./dropship.js";
+import { runAutomation } from "./automation.js";
 
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const TX_SECONDS = 10 * 60;
@@ -54,6 +55,7 @@ function redirect(url, extraHeaders = {}) {
 function safeReturn(env) { return (env.APP_ORIGIN || "https://amatexglobal.com").replace(/\/$/, "") + "/one/"; }
 
 export default {
+  async scheduled(controller,env,ctx){ctx.waitUntil(runAutomation(env));},
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/market/")) return handleMarketRequest(request, env, url);
@@ -168,3 +170,4 @@ export default {
     return json({ error: "not_found" }, 404);
   }
 };
+
