@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /one/admin/
+Disallow: /payments/
+Disallow: /dropship/admin
+Disallow: /dropship/orders
+Disallow: /functions/
+Disallow: /one-auth/
+Sitemap: https://amatexglobal.com/sitemap.xml

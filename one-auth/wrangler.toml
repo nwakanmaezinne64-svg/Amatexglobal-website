@@ -2,10 +2,12 @@ name = "amatexglobal-one-auth"
 main = "src/index.js"
 compatibility_date = "2026-12-27"
 
-# Route only the dropshipping API through this Worker; the Pages site
-# continues to serve all other website paths.
+# Keep all ONE and dropshipping API routes on this Worker. Pages serves the main site and its other APIs.
 routes = [
-  { pattern = "amatexglobal.com/api/dropship/*", zone_name = "amatexglobal.com" }
+  { pattern = "amatexglobal.com/api/dropship/*", zone_name = "amatexglobal.com" },
+  { pattern = "amatexglobal.com/api/auth/*", zone_name = "amatexglobal.com" },
+  { pattern = "amatexglobal.com/api/market/*", zone_name = "amatexglobal.com" },
+  { pattern = "amatexglobal.com/api/staff/roles", zone_name = "amatexglobal.com" }
 ]
 
 [[d1_databases]]

@@ -17,7 +17,7 @@ This dedicated Cloudflare Worker serves AMATEXGLOBAL ONE authentication and the 
 ## Required Cloudflare setup (not performed by this repository)
 1. Confirm the D1 database `amatexglobal-one-auth` exists and its ID in `wrangler.toml` is correct.
 2. Apply the migrations from this Worker directory: `wrangler d1 migrations apply amatexglobal-one-auth --remote`. This applies both `0001_auth.sql` and `0002_market.sql`.
-3. Configure BOTH Worker routes to the same Worker: `amatexglobal.com/api/auth/*` and `amatexglobal.com/api/market/*`.
+3. Confirm all four routes declared in `wrangler.toml` are attached to this Worker: `/api/auth/*`, `/api/market/*`, `/api/staff/roles`, and `/api/dropship/*`. Do not remove the existing dropshipping route.
 4. Deploy the Worker from the `one-auth` directory.
 5. Set Worker secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; keep `APP_ORIGIN=https://amatexglobal.com`.
 6. In the Google Cloud OAuth Web client, add origin `https://amatexglobal.com` and exact redirect URI `https://amatexglobal.com/api/auth/google/callback`.
