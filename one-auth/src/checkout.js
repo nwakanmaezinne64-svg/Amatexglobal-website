@@ -130,7 +130,7 @@ async function createOrder(env,db,admin,id){
   if(saved.paypal_order_id!==data.id)reject("Could not safely record this sandbox order.",409);
   return json({ok:true,orderId:data.id,approvalUrl,mode:"sandbox"});
 }
-async function captureOrder(env,db,admin,orderId){
+export async function captureOrder(env,db,admin,orderId){
   const row=await lookup(db,admin,"paypal_order_id",orderId);
   if(row.capture_id)return json({ok:true,captureId:row.capture_id,orderId,status:"sandbox_completed",mode:"sandbox"});
   const q=JSON.parse(row.quote_json),token=await paypalToken(env);
@@ -179,3 +179,4 @@ export async function handleCheckout(request,env,url,admin,cjGet,cjPost){
     reject("Checkout test endpoint not found.",404);
   }catch(e){return json({ok:false,error:e instanceof CheckoutError?e.message:"CJ, PayPal sandbox, or catalogue database unavailable. No live payment was attempted."},e instanceof CheckoutError?e.status:502);}
 }
+
