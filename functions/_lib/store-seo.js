@@ -10,7 +10,7 @@ export function catalogueFetcher(env){
 export const productId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const escape=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const text=(v,n=200)=>typeof v==="string"?v.trim().slice(0,n):"";
-const basePages=["/","/dropship/","/dropship/products/","/one/","/support/chat/","/legal"];
+const basePages=["/","/shop-picks/","/dropship/","/dropship/products/","/one/","/support/chat/","/legal"];
 const safeImage=v=>{try{const u=new URL(v);return u.protocol==="https:"&&!u.username&&!u.password&&u.href.length<=2000?u.href:"";}catch{return "";}};
 const pathFor=id=>"/dropship/product/"+id;
 const absolute=path=>ORIGIN+path;
