@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {DatabaseSync} from "node:sqlite";
 import {ensureTable} from "../src/orders.js";
-import {handleLive} from "../../functions/_lib/live-payments.js";
+import {verifyForFulfilment,handleLive} from "../../functions/_lib/live-payments.js";
 const ORIGIN="https://amatexglobal.com",id="11111111-1111-4111-8111-111111111111",owner={id:"owner",email:"owner@example.test"},buyer={id:"buyer",email:"buyer@example.test"},other={id:"other",email:"other@example.test"},merchant="TESTMERCHANT1";
 function setup(){
  const sql=new DatabaseSync(":memory:");
@@ -49,6 +49,7 @@ test("live order requires reviewed immutable quote, authenticated owner and exac
  s.sql.exec("UPDATE ag_sec_config SET pause_until=9999999999999");assert.equal((await s.run(capture)).status,503);assert.equal(s.captures,0);s.sql.exec("UPDATE ag_sec_config SET pause_until=0");
  r=await s.run(capture);assert.equal(r.status,200,JSON.stringify(r.body));assert.equal(r.body.orders[0].payment_status,"paid");assert.equal(r.body.orders[0].capture_id,"CAPTURE1");assert.equal(s.captures,1);
  assert.equal((await s.run(capture)).status,200);assert.equal(s.captures,1);
+ assert.equal(await verifyForFulfilment(s.env,id),true);assert.equal(s.captures,1);
  }finally{s.close();}
 });
 test("unexpected merchant is rejected before exposing a payment approval URL",async()=>{const s=setup();try{await s.init();await s.quote();s.wrong();const r=await s.run({action:"create",orderId:id,confirm:true});assert.equal(r.status,409);assert.equal(r.body.approvalUrl,undefined);assert.equal(s.captures,0);}finally{s.close();}});

@@ -1,3 +1,4 @@
+import {ensureFulfilment} from "./fulfilment-schema.js";
 import {ensureLiveTables} from "./live-schema.js";
 // Unpaid order requests. No PayPal capture, CJ order creation, or supplier calls here.
 const ORIGIN="https://amatexglobal.com";
@@ -152,8 +153,9 @@ async function updateOrder(request,db,id,admin){
     ref=cleanText(body.fulfillmentReference,200,"fulfillment reference",true);
   }
   await ensureTable(db);
+  await ensureFulfilment(db);
   const now=Date.now();
-  const r=await db.prepare("UPDATE cj_order_requests SET status=?,updated_at=?,updated_by=?,fulfilled_at=?,fulfillment_reference=? WHERE id=? AND status=? AND (? NOT IN ('processing','fulfilled') OR NOT EXISTS(SELECT 1 FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id AND r.status='requested')) AND NOT EXISTS(SELECT 1 FROM cj_live_payments p WHERE p.order_id=cj_order_requests.id AND ((?='cancelled' AND p.status NOT IN ('quoted','closed')) OR (? IN ('processing','fulfilled') AND (p.status<>'paid' OR p.paypal_status<>'COMPLETED' OR p.verified_at IS NULL OR p.verified_at<?))))").bind(to,now,admin.email,to==="fulfilled"?now:null,ref,id,from,to,to,to,now-600000).run();
+  const r=await db.prepare("UPDATE cj_order_requests SET status=?,updated_at=?,updated_by=?,fulfilled_at=?,fulfillment_reference=? WHERE id=? AND status=? AND NOT EXISTS(SELECT 1 FROM cj_fulfilment_jobs j WHERE j.order_id=cj_order_requests.id AND j.status IN ('planned','creating')) AND (? NOT IN ('processing','fulfilled') OR NOT EXISTS(SELECT 1 FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id AND r.status='requested')) AND NOT EXISTS(SELECT 1 FROM cj_live_payments p WHERE p.order_id=cj_order_requests.id AND ((?='cancelled' AND p.status NOT IN ('quoted','closed')) OR (? IN ('processing','fulfilled') AND (p.status<>'paid' OR p.paypal_status<>'COMPLETED' OR p.verified_at IS NULL OR p.verified_at<?))))").bind(to,now,admin.email,to==="fulfilled"?now:null,ref,id,from,to,to,to,now-600000).run();
   if(r.meta?.changes!==1)reject("Order changed, no longer exists, or has a pending discount, an unresolved payment or stale payment verification. Review payments and refresh the dashboard.",409);
   return json({ok:true,id,status:to,paymentCollected:false,message:"Status recorded. No payment or supplier action was performed."});
 }

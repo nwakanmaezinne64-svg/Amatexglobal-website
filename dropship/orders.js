@@ -74,7 +74,7 @@ async function loadAutomation(ticket){
     if(!r.ok||!data.ok)throw Error(data.error||"Automation API not deployed.");
     const h=data.health,age=h?.finished_at?Date.now()-h.finished_at:Infinity;
     const last=h?.state==="running"&&Date.now()-h.started_at<360000?"Review running":h?.state==="ok"&&age<720000?"Review active":h?.state==="error"?"Last run failed — inspect Worker":"No recent successful run — check Worker deployment";
-    $("automation-state").textContent=last+" · "+data.pending+" awaiting intake review · Live fulfilment OFF · Sandbox auto-capture "+(data.sandboxAutoCapture?"ON":"OFF")+(h?.finished_at?" · Last run "+date(h.finished_at):"");
+    $("automation-state").textContent=last+" · "+data.pending+" awaiting intake review · CJ order creation "+(data.liveFulfilmentEnabled?"ON (manual CJ payment)":"OFF")+" · Sandbox auto-capture "+(data.sandboxAutoCapture?"ON":"OFF")+(h?.finished_at?" · Last run "+date(h.finished_at):"");
     const list=$("automation-reviews");list.replaceChildren();
     if(data.reviews.length){
       list.append(el("h3","Reviewed requests (latest 50)"));
