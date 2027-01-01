@@ -29,8 +29,8 @@ async function setup(){
   assert.equal(path,"/shopping/order/createOrderV2","No wallet, payment, cart or other CJ mutation");
   assert.equal(p.payType,3);assert.ok(p.orderNumber.startsWith("AMT-"));creates++;
   if(timeout)throw Error("ambiguous timeout");
-  detail={orderId:"CJORDER"+creates,orderNum:p.orderNumber,shippingCountryCode:p.shippingCountryCode,shippingProvince:p.shippingProvince,shippingCity:p.shippingCity,shippingAddress:p.shippingAddress,shippingCustomerName:p.shippingCustomerName,fromCountryCode:p.fromCountryCode,logisticName:p.logisticName,productList:p.products,isSandbox:p.isSandbox,orderStatus:"CREATED",currency:"USD",orderAmount:30};
-  return {orderId:detail.orderId,orderNumber:p.orderNumber};
+  detail={orderId:"CANONICAL"+creates,orderNum:p.orderNumber,shippingCountryCode:p.shippingCountryCode,shippingProvince:p.shippingProvince,shippingCity:p.shippingCity,shippingAddress:p.shippingAddress,shippingCustomerName:p.shippingCustomerName,fromCountryCode:p.fromCountryCode,logisticName:p.logisticName,productList:p.products,isSandbox:p.isSandbox,orderStatus:"CREATED",currency:"USD",orderAmount:30};
+  return {orderId:"CJORDER"+creates,orderNumber:p.orderNumber};
  }
  async function fresh(){if(!verify)return false;sql.prepare("UPDATE cj_live_payments SET verified_at=? WHERE order_id=?").run(Date.now(),id);return true;}
  async function request(body,who=admin){let r=await handleFulfilment(new Request(APP+"/api/dropship/admin/fulfilment",{method:body?"POST":"GET",headers:{Origin:APP,"Content-Type":"application/json"},body:body?JSON.stringify({...body,confirm:true}):undefined}),env,who,get,post);return {status:r.status,data:await r.json()};}
