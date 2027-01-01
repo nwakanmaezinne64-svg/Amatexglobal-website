@@ -16,9 +16,17 @@ const SCHEMA=`CREATE TABLE IF NOT EXISTS cj_order_requests (
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, updated_by TEXT, fulfilled_at INTEGER,
   fulfillment_reference TEXT, UNIQUE(member_id,request_key)
 )`;
+const REDEMPTION_SCHEMA=`CREATE TABLE IF NOT EXISTS cj_reward_redemptions (
+    order_id TEXT PRIMARY KEY, member_id TEXT NOT NULL,
+    points INTEGER NOT NULL CHECK(points>=100 AND points%100=0),
+    status TEXT NOT NULL DEFAULT 'requested' CHECK(status IN ('requested','approved','rejected','withdrawn')),
+    requested_at INTEGER NOT NULL, decided_at INTEGER, decided_by TEXT, decision_note TEXT,
+    quote_minor INTEGER, cost_minor INTEGER
+  )`;
 export async function ensureTable(db){
   if(!db)reject("Order requests database is not configured.",503);
   await db.prepare(SCHEMA).run();
+  await db.prepare(REDEMPTION_SCHEMA).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS cj_order_requests_status_date ON cj_order_requests(status,created_at)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS cj_order_requests_member_date ON cj_order_requests(member_id,created_at)").run();
 }
@@ -127,7 +135,7 @@ async function listOrders(db,url){
   const countRows=await db.prepare("SELECT status,COUNT(*) AS count FROM cj_order_requests GROUP BY status").all();
   for(const r of countRows.results||[])if(STATUSES.includes(r.status))counts[r.status]=r.count;
   const matched=status==="all"?Object.values(counts).reduce((a,b)=>a+b,0):counts[status];
-  const query="SELECT "+fields+" FROM cj_order_requests"+(status==="all"?"":" WHERE status=?")+" ORDER BY CASE status WHEN 'requested' THEN 0 WHEN 'processing' THEN 1 ELSE 2 END,created_at DESC,id LIMIT ? OFFSET ?";
+  const query="SELECT "+fields+",(SELECT r.status FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id) AS discount_status,(SELECT r.points FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id) AS discount_minor,(SELECT r.quote_minor FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id) AS discount_quote_minor FROM cj_order_requests"+(status==="all"?"":" WHERE status=?")+" ORDER BY CASE status WHEN 'requested' THEN 0 WHEN 'processing' THEN 1 ELSE 2 END,created_at DESC,id LIMIT ? OFFSET ?";
   const result=await db.prepare(query).bind(...(status==="all"?[]:[status]),limit,(page-1)*limit).all();
   return json({ok:true,counts,matched,page,pageSize:limit,orders:(result.results||[]).map(({items_json,...row})=>({...row,items:JSON.parse(items_json),paymentCollected:false,currency:"USD"}))});
 }
@@ -143,8 +151,8 @@ async function updateOrder(request,db,id,admin){
   }
   await ensureTable(db);
   const now=Date.now();
-  const r=await db.prepare("UPDATE cj_order_requests SET status=?,updated_at=?,updated_by=?,fulfilled_at=?,fulfillment_reference=? WHERE id=? AND status=?").bind(to,now,admin.email,to==="fulfilled"?now:null,ref,id,from).run();
-  if(r.meta?.changes!==1)reject("Order changed or no longer exists. Refresh the order dashboard.",409);
+  const r=await db.prepare("UPDATE cj_order_requests SET status=?,updated_at=?,updated_by=?,fulfilled_at=?,fulfillment_reference=? WHERE id=? AND status=? AND (? NOT IN ('processing','fulfilled') OR NOT EXISTS(SELECT 1 FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id AND r.status='requested'))").bind(to,now,admin.email,to==="fulfilled"?now:null,ref,id,from,to).run();
+  if(r.meta?.changes!==1)reject("Order changed, no longer exists, or has a pending reward discount. Review discounts and refresh the order dashboard.",409);
   return json({ok:true,id,status:to,paymentCollected:false,message:"Status recorded. No payment or supplier action was performed."});
 }
 export function isOrderRoute(path){
