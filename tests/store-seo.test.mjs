@@ -51,3 +51,12 @@ test("existing public catalogue supports staggered Pages and backend deployment"
  assert.equal((await productPage(ids[0],legacy)).status,200);
  assert.equal((await productPage(ids[1],legacy)).status,404);
 });
+test("Pages route entry points use existing STORE_DB without an HTTP subrequest",async()=>{
+ const p=await import("../functions/dropship/product/[id].js");
+ const d=await import("../functions/dropship/products/index.js");
+ const s=await import("../functions/sitemap.xml.js");
+ const ctx={env:{STORE_DB:env.DB},params:{id:ids[0]},request:new Request("https://amatexglobal.com/dropship/products/")};
+ assert.equal((await p.onRequestGet(ctx)).status,200);
+ assert.equal((await d.onRequestGet(ctx)).status,200);
+ const xml=await (await s.onRequestGet(ctx)).text();assert.match(xml,new RegExp(ids[100]));
+});
