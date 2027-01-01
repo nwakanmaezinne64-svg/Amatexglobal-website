@@ -16,7 +16,7 @@ const SCHEMA=`CREATE TABLE IF NOT EXISTS cj_order_requests (
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, updated_by TEXT, fulfilled_at INTEGER,
   fulfillment_reference TEXT, UNIQUE(member_id,request_key)
 )`;
-async function ensureTable(db){
+export async function ensureTable(db){
   if(!db)reject("Order requests database is not configured.",503);
   await db.prepare(SCHEMA).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS cj_order_requests_status_date ON cj_order_requests(status,created_at)").run();
@@ -39,7 +39,7 @@ function cookieToken(request){
 }
 // Verify identity against the main-site member session server-side. Never accept
 // a customer ID, name or email supplied by the browser.
-async function getMember(request){
+export async function getMember(request){
   const token=cookieToken(request);
   if(!token)return null;
   let response;
@@ -181,3 +181,4 @@ export async function handleOrderRequest(request,env,url,requireAdmin){
     return json({error:"Order request service unavailable. Please try again."},503);
   }
 }
+

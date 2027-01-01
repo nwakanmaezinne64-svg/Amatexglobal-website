@@ -2,6 +2,7 @@ import { handleCheckout } from "./checkout.js";
 import { handleCustomerAI } from "./customer-ai.js";
 import { automationStatus } from "./automation.js";
 import { handleOrderRequest, isOrderRoute } from "./orders.js";
+import { handleRewardsRequest, isRewardsRoute } from "./rewards.js";
 const BASE = "https://developers.cjdropshipping.com/api2.0/v1";
 const ORIGIN = "https://amatexglobal.com";
 const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
@@ -110,6 +111,7 @@ export async function handleDropshipRequest(request,env,url){
     const path=url.pathname,method=request.method;
     if(path==="/api/dropship/support-ai"||path==="/api/dropship/support-ai/status")return handleCustomerAI(request,env,url);
     if(path==="/api/dropship/admin/automation")return automationStatus(request,env,requireAdmin);
+    if(isRewardsRoute(path))return handleRewardsRequest(request,env,url,requireAdmin);
     if(isOrderRoute(path))return handleOrderRequest(request,env,url,requireAdmin);
     if(path==="/api/dropship/connection"&&method==="GET")return await connection(env);
     if(path==="/api/dropship/products"&&method==="GET"){
@@ -162,5 +164,6 @@ export async function handleDropshipRequest(request,env,url){
     return fail(safe.includes(e.message)?e.message:"CJ service or catalogue database unavailable. Please try again.");
   }
 }
+
 
 
