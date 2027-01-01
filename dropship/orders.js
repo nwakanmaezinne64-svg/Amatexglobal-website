@@ -38,16 +38,23 @@ function render(orders){
     const itemList=el("ul",undefined,"items");for(const item of order.items){const line=el("li",item.title+" × "+item.quantity+" • "+money(item.lineMinor));line.append(el("div","SKU: "+(item.sku||"Not listed")+" · CJ ID: "+item.cjProductId+" · Listed warehouse: "+(item.warehouse||"Not confirmed")+" · "+money(item.unitMinor)+" per unit","meta"));itemList.append(line);}
     const price=el("p","Merchandise estimate: "+money(order.item_total_minor)+" USD. Shipping and taxes not included.","badge");
     card.append(information,itemList,price,el("p","Payment: not collected by the website.","warn"));
+    if(order.discount_status&&order.status!=="cancelled"){
+      const reward=el("p",undefined,"warn");
+      if(order.discount_status==="requested")reward.append(document.createTextNode("Pending reward discount. Review before processing. "));
+      else if(order.discount_status==="approved")reward.append(document.createTextNode("Approved reward discount: "+money(order.discount_minor)+" · Final net merchandise quote: "+money(order.discount_quote_minor-order.discount_minor)+". Apply once before payment. "));
+      else reward.append(document.createTextNode("Reward discount: "+order.discount_status+". "));
+      const link=el("a","Review rewards");link.href="/dropship/rewards-admin.html";reward.append(link);card.append(reward);
+    }
     if(order.fulfilled_at){details(card,"Fulfilled",date(order.fulfilled_at));details(card,"Fulfilment reference",order.fulfillment_reference);}
     if(order.updated_at!==order.created_at)details(card,"Last updated",date(order.updated_at));
     const actions=el("div",undefined,"actions");
-    if(order.status==="requested"){
+    if(order.status==="requested"&&order.discount_status!=="requested"){
       const start=el("button","Start manual fulfilment");start.type="button";start.addEventListener("click",()=>update(order,"processing"));actions.append(start);
     }
     if(["requested","processing"].includes(order.status)){
       const cancel=el("button","Cancel request","secondary");cancel.type="button";cancel.addEventListener("click",()=>{if(window.confirm("Record this request as cancelled? This does not send a cancellation message or refund."))update(order,"cancelled");});actions.append(cancel);
     }
-    if(order.status==="processing"){
+    if(order.status==="processing"&&order.discount_status!=="requested"){
       const form=el("form",undefined,"fulfillment");const label=el("label","Fulfilment reference or tracking number");const ref=el("input");ref.type="text";ref.required=true;ref.maxLength=200;ref.placeholder="Actual fulfilment reference";label.append(ref);
       const confirmLabel=el("label"),verify=el("input");verify.type="checkbox";verify.required=true;confirmLabel.append(verify,document.createTextNode(" I confirm this order has actually been fulfilled outside this dashboard."));
       const submit=el("button","Mark fulfilled");submit.type="submit";form.append(label,confirmLabel,submit);
@@ -102,4 +109,5 @@ $("next").addEventListener("click",()=>{page++;editing=false;load(true);});
 setInterval(()=>{if(!document.hidden&&!editing)load();},30000);
 window.addEventListener("focus",()=>{if(!editing)load();});
 load();
+
 
