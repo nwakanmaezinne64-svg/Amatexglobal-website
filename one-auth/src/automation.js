@@ -1,3 +1,5 @@
+import {runFulfilment} from "./fulfilment.js";
+import {ensureFulfilment} from "./fulfilment-schema.js";
 // Unattended order assistant. This phase performs read-only intake review and
 // optionally reconciles approved *sandbox* PayPal payments. No live payment or
 // supplier order creation/payment is possible from this module.
@@ -55,7 +57,7 @@ export async function reconcileSandbox(env,now=Date.now()){
   return {checked,completed};
 }
 
-export async function runAutomation(env,now=Date.now()){
+export async function runAutomation(env,now=Date.now(),cj=null){
   const db=env.DB;if(!db)throw Error("Database unavailable");
   await ensure(db);
   // A short lease prevents overlapping runs; stale runs are recoverable.
@@ -65,6 +67,7 @@ export async function runAutomation(env,now=Date.now()){
   try{
     reviewed=await reviewRequests(db,now);
     ({checked,completed}=await reconcileSandbox(env,now));
+    if(cj)await runFulfilment(env,cj.cjGet,cj.cjPost);
   }catch{state="error";}
   await db.prepare("UPDATE cj_automation_health SET finished_at=?,state=?,reviewed=?,sandbox_checked=?,sandbox_completed=? WHERE id=1 AND started_at=?").bind(Date.now(),state,reviewed,checked,completed,now).run();
 }
@@ -79,6 +82,8 @@ export async function automationStatus(request,env,requireAdmin){
     const health=await db.prepare("SELECT started_at,finished_at,state,reviewed,sandbox_checked,sandbox_completed FROM cj_automation_health WHERE id=1").first();
     const reviews=await tableExists(db,"cj_order_requests")?(await db.prepare("SELECT a.order_id,a.reviewed_at,a.outcome,a.reason FROM cj_automation_reviews a JOIN cj_order_requests o ON o.id=a.order_id WHERE o.status='requested' ORDER BY a.reviewed_at DESC,a.order_id LIMIT 50").all()).results||[]:[];
     const pending=await tableExists(db,"cj_order_requests")?await db.prepare("SELECT COUNT(*) AS n FROM cj_order_requests o LEFT JOIN cj_automation_reviews a ON a.order_id=o.id WHERE o.status='requested' AND a.order_id IS NULL").first():null;
-    return json({ok:true,mode:"review-only",liveFulfilmentEnabled:false,sandboxAutoCapture:sandboxEnabled(env),health,reviews,pending:pending?.n||0});
+    await ensureFulfilment(db);const fulfil=await db.prepare("SELECT enabled FROM cj_fulfilment_config WHERE id=1").first();
+    return json({ok:true,mode:fulfil?.enabled?"create-only":"review-only",liveFulfilmentEnabled:!!fulfil?.enabled,sandboxAutoCapture:sandboxEnabled(env),health,reviews,pending:pending?.n||0});
   }catch{return json({error:"Automation status temporarily unavailable."},503);}
 }
+

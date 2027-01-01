@@ -1,6 +1,6 @@
 import { handleMarketRequest } from "./market.js";
 import { handleStaffRequest } from "./staff.js";
-import { handleDropshipRequest, requireAdmin } from "./dropship.js";
+import { handleDropshipRequest, requireAdmin, cjGet, cjPost } from "./dropship.js";
 import { runAutomation } from "./automation.js";
 import { guardApi,handleSecurity } from "./security.js";
 
@@ -56,7 +56,7 @@ function redirect(url, extraHeaders = {}) {
 function safeReturn(env) { return (env.APP_ORIGIN || "https://amatexglobal.com").replace(/\/$/, "") + "/one/"; }
 
 export default {
-  async scheduled(controller,env,ctx){ctx.waitUntil(runAutomation(env));},
+  async scheduled(controller,env,ctx){ctx.waitUntil(runAutomation(env,Date.now(),{cjGet,cjPost}));},
   async fetch(request, env) {
     return guardApi(request,env,()=>route(request,env));
   }

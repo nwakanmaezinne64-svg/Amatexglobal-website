@@ -42,10 +42,10 @@ async function active(env,db,merchant){
   return c;
 }
 function address(b,country){
-  return {country_code:country,full_name:str(b.fullName,100),address_line_1:str(b.line1,120),address_line_2:str(b.line2??"",120,0),admin_area_2:str(b.city,100),admin_area_1:str(b.region,100),postal_code:str(b.postal,30,0)};
+  return {country_code:country,full_name:str(b.fullName,100),address_line_1:str(b.line1,120),address_line_2:str(b.line2??"",120,0),admin_area_2:str(b.city,100),admin_area_1:str(b.region,100),postal_code:str(b.postal,30,0),...(b.phone?{phone:str(b.phone,20)}:{})};
 }
 function shipping(a){
-  const {full_name,...fields}=a;
+  const {full_name,phone,...fields}=a;
   return {name:{full_name},address:Object.fromEntries(Object.entries(fields).filter(([,v])=>v!==""))};
 }
 function norm(v){return String(v??"").normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();}
@@ -195,4 +195,18 @@ export async function handleLive(req,env,{member,isAdmin}){
     else fail("Unknown customer action.");
     return json({...await dash(db,env,member,isAdmin,url),...extra});
   }catch(e){if(e instanceof PayError)return json({ok:false,error:e.message},e.status);console.warn("Live checkout service unavailable",e?.name);return json({ok:false,error:"Payment service temporarily unavailable. If PayPal approval was completed, do not pay again; ask support to reconcile the same order."},503);}
+}
+
+// Read-only fresh settlement verification for the authenticated CJ Worker bridge.
+// No order creation or payment capture is possible on this path.
+export async function verifyForFulfilment(env,id){
+  if(!UUID.test(id||"")||!env.STORE_DB)return false;
+  const db=env.STORE_DB;
+  const q=await load(db,id);
+  if(!q||q.status!=="paid"||q.paypal_status!=="COMPLETED"||!q.capture_id||!["requested","processing"].includes(q.order_status))return false;
+  await active(env,db,q.merchant_id);
+  await reconcile(db,env,id);
+  const r=await load(db,id);
+  await active(env,db,r?.merchant_id);
+  return Boolean(r?.status==="paid"&&r.paypal_status==="COMPLETED"&&r.capture_id===q.capture_id&&r.verified_at>Date.now()-60000&&["requested","processing"].includes(r.order_status));
 }

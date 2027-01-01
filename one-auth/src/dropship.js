@@ -1,3 +1,4 @@
+import { handleFulfilment } from "./fulfilment.js";
 import { handleCheckout } from "./checkout.js";
 import { handleCustomerAI } from "./customer-ai.js";
 import { automationStatus } from "./automation.js";
@@ -34,7 +35,7 @@ function cjFetch(path,options={}){
   const run=queued.then(async()=>{
     const delay=Math.max(0,1100-(Date.now()-lastCall));if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
     lastCall=Date.now();
-    return fetch(BASE+path,{...options,redirect:"error",signal:AbortSignal.timeout(12000)});
+    return fetch(BASE+path,{...options,redirect:"error",signal:AbortSignal.timeout(path.startsWith("/shopping/")?65000:12000)});
   });
   queued=run.catch(()=>{});return run;
 }
@@ -52,7 +53,7 @@ async function token(env){
   tokenInFlight={key:env.CJ_API_KEY,promise};
   try{return await promise;}finally{if(tokenInFlight?.promise===promise)tokenInFlight=null;}
 }
-async function cjGet(env,path){
+export async function cjGet(env,path){
   const accessToken=await token(env);
   const res=await cjFetch(path,{headers:{"CJ-Access-Token":accessToken,Accept:"application/json"}});
   if(res.status===401){cachedToken=null;throw new Error("CJ rejected the access token. Please try again.");}
@@ -60,7 +61,7 @@ async function cjGet(env,path){
   if(!res.ok||![0,200].includes(Number(payload.code))||payload.result===false||!payload.data)throw new Error("CJ did not accept the catalogue request. Check account authorization.");
   return payload.data;
 }
-async function cjPost(env,path,body){
+export async function cjPost(env,path,body){
   const accessToken=await token(env);
   const res=await cjFetch(path,{method:"POST",headers:{"CJ-Access-Token":accessToken,Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify(body)});
   if(res.status===401){cachedToken=null;throw new Error("CJ rejected the access token. Please try again.");}
@@ -111,6 +112,7 @@ export async function handleDropshipRequest(request,env,url){
   try{
     const path=url.pathname,method=request.method;
     if(path==="/api/dropship/support-ai"||path==="/api/dropship/support-ai/status")return handleCustomerAI(request,env,url);
+    if(path==="/api/dropship/admin/fulfilment")return handleFulfilment(request,env,await requireAdmin(request,env),cjGet,cjPost);
     if(path==="/api/dropship/admin/automation")return automationStatus(request,env,requireAdmin);
     if(isRewardsRoute(path))return handleRewardsRequest(request,env,url,requireAdmin);
     if(isWalletRoute(path))return handleWalletRequest(request,env,url,requireAdmin);
