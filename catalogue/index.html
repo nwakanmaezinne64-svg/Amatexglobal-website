@@ -81,4 +81,4 @@ $("toggle").onclick=()=>setMode(true);$("exit").onclick=()=>setMode(false);$("ca
 $("export").onclick=()=>{const file=new Blob([JSON.stringify(drafts,null,2)],{type:"application/json"});const url=URL.createObjectURL(file);const a=node("a");a.href=url;a.download="amatexglobal-catalogue-drafts.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Draft exported. This does not publish products.")};
 render();
 </script>
-</body></html>
+<script src="/site-insights.js" defer></script></body></html>
