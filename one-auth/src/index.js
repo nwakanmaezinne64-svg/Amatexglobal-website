@@ -1,7 +1,8 @@
 import { handleMarketRequest } from "./market.js";
 import { handleStaffRequest } from "./staff.js";
-import { handleDropshipRequest } from "./dropship.js";
+import { handleDropshipRequest, requireAdmin } from "./dropship.js";
 import { runAutomation } from "./automation.js";
+import { guardApi,handleSecurity } from "./security.js";
 
 const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const TX_SECONDS = 10 * 60;
@@ -57,7 +58,12 @@ function safeReturn(env) { return (env.APP_ORIGIN || "https://amatexglobal.com")
 export default {
   async scheduled(controller,env,ctx){ctx.waitUntil(runAutomation(env));},
   async fetch(request, env) {
+    return guardApi(request,env,()=>route(request,env));
+  }
+};
+async function route(request,env){
     const url = new URL(request.url);
+    if (url.pathname === "/api/dropship/admin/security") return handleSecurity(request,env,requireAdmin);
     if (url.pathname.startsWith("/api/market/")) return handleMarketRequest(request, env, url);
     if (url.pathname.startsWith("/api/dropship/")) return handleDropshipRequest(request, env, url);
     if (url.pathname === "/api/staff/roles") return handleStaffRequest(request, env, url);
@@ -168,6 +174,4 @@ export default {
       return json({ ok: true }, 200, { "Set-Cookie": cookie(COOKIE_SESSION, "", { maxAge: 0 }) });
     }
     return json({ error: "not_found" }, 404);
-  }
-};
-
+}
