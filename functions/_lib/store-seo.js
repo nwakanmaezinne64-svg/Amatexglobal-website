@@ -1,4 +1,12 @@
+import { seoCatalogue } from "../../one-auth/src/seo-catalogue.js";
 const ORIGIN="https://amatexglobal.com";
+// Production Pages already has the STORE_DB binding to the same catalogue D1.
+// Use the exact same read-only projection in-process, rather than a same-zone HTTP subrequest.
+export function catalogueFetcher(env){
+  if(!env?.STORE_DB)return fetch;
+  return (url,options)=>seoCatalogue(new Request(url,options),{DB:env.STORE_DB},new URL(url));
+}
+
 export const productId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const escape=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const text=(v,n=200)=>typeof v==="string"?v.trim().slice(0,n):"";
