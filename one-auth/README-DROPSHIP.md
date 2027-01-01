@@ -37,3 +37,10 @@ Before enabling real unattended fulfilment, implement a customer checkout carryi
 Official integration references: https://developers.cjdropshipping.com/en/api/start/Orders-Synchronization-Processing.html and https://developer.paypal.com/payment-methods/webhooks/
 
 Run all regression and automation tests: `node --test one-auth/tests/*.test.mjs` (Node 22.13+). Deploy both backend Worker (with cron) and Pages from the reviewed commit; check the first heartbeat after five minutes. Deployment and live credentials are not performed by unit tests.
+
+
+### Store referral and loyalty programme
+
+The customer dashboard is `/dropship/rewards.html`. Members can create a unique shareable link and link an invitation before their first order request. The same site-member account is used for orders and rewards. The administrator dashboard is `/dropship/rewards-admin.html`, linked from order management and product import. It uses the existing administrator authorization.
+
+The existing D1 binding stores additive `cj_reward_members`, `cj_reward_referrals`, and `cj_reward_purchases` tables (initialized on authenticated access, no migration or new binding required). One point per whole verified USD of merchandise; 100 inviter points and 50 referred-customer points once per qualified referral. Tiers: Member, Silver (500), Gold (1500). No points for registrations, unpaid requests, sandbox payments, cancelled orders, or unverified fulfilment. There is no cash value, credit, coupon, or redemption yet. Admin must separately verify actual settled payment, delivered order, expired return window, net merchandise amount no higher than request estimate, and unique payment reference. Record a reversal on refund/chargeback/correction; reversal is terminal for that verification and changes only points, not payments. A different still-qualified purchase retains the one-time referral bonus. No actual payments or supplier calls take place in the rewards module.
