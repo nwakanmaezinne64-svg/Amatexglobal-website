@@ -37,7 +37,9 @@ function render(orders){
     details(information,"Requested",date(order.created_at));details(information,"Customer",order.customer_name);details(information,"Account email",order.customer_email);details(information,"Destination",order.destination_country);details(information,"City / postal area",order.delivery_city);details(information,"Product preferences",order.option_notes);
     const itemList=el("ul",undefined,"items");for(const item of order.items){const line=el("li",item.title+" × "+item.quantity+" • "+money(item.lineMinor));line.append(el("div","SKU: "+(item.sku||"Not listed")+" · CJ ID: "+item.cjProductId+" · Listed warehouse: "+(item.warehouse||"Not confirmed")+" · "+money(item.unitMinor)+" per unit","meta"));itemList.append(line);}
     const price=el("p","Merchandise estimate: "+money(order.item_total_minor)+" USD. Shipping and taxes not included.","badge");
-    card.append(information,itemList,price,el("p","Payment: not collected by the website.","warn"));
+    card.append(information,itemList,price,el("p",order.payment_status?"Live payment: "+order.payment_status+" · "+money(order.payment_total_minor)+" · "+(order.paypal_status||"Awaiting customer approval"):"Payment: not recorded. Never fulfil without verified payment.","warn"));
+    const payLink=el("a","Review live payment & delivery details");payLink.href="/payments/live-admin?order="+encodeURIComponent(order.id);card.append(payLink);
+    const verifiedLive=order.paymentCollected&&order.payment_verified_at>Date.now()-600000;
     if(order.discount_status&&order.status!=="cancelled"){
       const reward=el("p",undefined,"warn");
       if(order.discount_status==="requested")reward.append(document.createTextNode("Pending reward discount. Review before processing. "));
@@ -48,13 +50,13 @@ function render(orders){
     if(order.fulfilled_at){details(card,"Fulfilled",date(order.fulfilled_at));details(card,"Fulfilment reference",order.fulfillment_reference);}
     if(order.updated_at!==order.created_at)details(card,"Last updated",date(order.updated_at));
     const actions=el("div",undefined,"actions");
-    if(order.status==="requested"&&order.discount_status!=="requested"){
-      const start=el("button","Start manual fulfilment");start.type="button";start.addEventListener("click",()=>update(order,"processing"));actions.append(start);
+    if(order.status==="requested"&&order.discount_status!=="requested"&&(!order.payment_status||verifiedLive)){
+      const start=el("button","Start manual fulfilment");start.type="button";start.addEventListener("click",()=>{if(order.payment_status||window.confirm("Confirm that funds have actually settled outside this website before fulfilment."))update(order,"processing");});actions.append(start);
     }
-    if(["requested","processing"].includes(order.status)){
+    if(["requested","processing"].includes(order.status)&&(!order.payment_status||order.payment_status==="quoted"||order.payment_status==="closed")){
       const cancel=el("button","Cancel request","secondary");cancel.type="button";cancel.addEventListener("click",()=>{if(window.confirm("Record this request as cancelled? This does not send a cancellation message or refund."))update(order,"cancelled");});actions.append(cancel);
     }
-    if(order.status==="processing"&&order.discount_status!=="requested"){
+    if(order.status==="processing"&&order.discount_status!=="requested"&&(!order.payment_status||verifiedLive)){
       const form=el("form",undefined,"fulfillment");const label=el("label","Fulfilment reference or tracking number");const ref=el("input");ref.type="text";ref.required=true;ref.maxLength=200;ref.placeholder="Actual fulfilment reference";label.append(ref);
       const confirmLabel=el("label"),verify=el("input");verify.type="checkbox";verify.required=true;confirmLabel.append(verify,document.createTextNode(" I confirm this order has actually been fulfilled outside this dashboard."));
       const submit=el("button","Mark fulfilled");submit.type="submit";form.append(label,confirmLabel,submit);

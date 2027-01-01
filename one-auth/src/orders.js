@@ -1,3 +1,4 @@
+import {ensureLiveTables} from "./live-schema.js";
 // Unpaid order requests. No PayPal capture, CJ order creation, or supplier calls here.
 const ORIGIN="https://amatexglobal.com";
 const BASE="/api/dropship";
@@ -27,6 +28,7 @@ export async function ensureTable(db){
   if(!db)reject("Order requests database is not configured.",503);
   await db.prepare(SCHEMA).run();
   await db.prepare(REDEMPTION_SCHEMA).run();
+  await ensureLiveTables(db);
   await db.prepare("CREATE INDEX IF NOT EXISTS cj_order_requests_status_date ON cj_order_requests(status,created_at)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS cj_order_requests_member_date ON cj_order_requests(member_id,created_at)").run();
 }
@@ -90,13 +92,13 @@ async function makeSignature(input){
 }
 function confirmed(row,status=200){
   return json({ok:true,orderId:row.id,status:row.status,itemTotalMinor:row.item_total_minor,currency:"USD",paymentCollected:false,
-    message:"Request received. We will contact you using your account email to confirm the items, availability, shipping, final price and payment arrangements. No payment was taken."},status);
+    message:"Request received. Review your order in My orders & payments and provide the delivery address. No payment was collected by this request."},status);
 }
 async function previous(db,memberId,key){
   return db.prepare("SELECT id,status,request_signature,item_total_minor FROM cj_order_requests WHERE member_id=? AND request_key=?").bind(memberId,key).first();
 }
 function checkSignature(row,signature){
-  if(row.request_signature!==signature)reject("This request reference has already been used for a different basket. Check your previous request.",409);
+  if(row.request_signature!==signature)reject("This request reference has already been used for a different cart. Check your previous request.",409);
   return confirmed(row);
 }
 async function createRequest(request,db,member){
@@ -108,7 +110,7 @@ async function createRequest(request,db,member){
   const items=[];let total=0;
   for(const {productId,quantity} of input.items){
     const p=await db.prepare("SELECT id,cj_product_id,title,sku,country_code,price_minor FROM cj_store_products WHERE id=? AND status='active' AND price_minor>0").bind(productId).first();
-    if(!p||!Number.isSafeInteger(p.price_minor)||p.price_minor<1)reject("One of your products is no longer published. Refresh your basket.",409);
+    if(!p||!Number.isSafeInteger(p.price_minor)||p.price_minor<1)reject("One of your products is no longer published. Refresh your cart.",409);
     const line=p.price_minor*quantity;
     if(!Number.isSafeInteger(line)||!Number.isSafeInteger(total+line))reject("Could not calculate the item price.",409);
     total+=line;
@@ -135,9 +137,9 @@ async function listOrders(db,url){
   const countRows=await db.prepare("SELECT status,COUNT(*) AS count FROM cj_order_requests GROUP BY status").all();
   for(const r of countRows.results||[])if(STATUSES.includes(r.status))counts[r.status]=r.count;
   const matched=status==="all"?Object.values(counts).reduce((a,b)=>a+b,0):counts[status];
-  const query="SELECT "+fields+",(SELECT r.status FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id) AS discount_status,(SELECT r.points FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id) AS discount_minor,(SELECT r.quote_minor FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id) AS discount_quote_minor FROM cj_order_requests"+(status==="all"?"":" WHERE status=?")+" ORDER BY CASE status WHEN 'requested' THEN 0 WHEN 'processing' THEN 1 ELSE 2 END,created_at DESC,id LIMIT ? OFFSET ?";
+  const query="SELECT "+fields+",(SELECT r.status FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id) AS discount_status,(SELECT r.points FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id) AS discount_minor,(SELECT r.quote_minor FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id) AS discount_quote_minor,(SELECT p.status FROM cj_live_payments p WHERE p.order_id=cj_order_requests.id) AS payment_status,(SELECT p.paypal_status FROM cj_live_payments p WHERE p.order_id=cj_order_requests.id) AS paypal_status,(SELECT p.total_minor FROM cj_live_payments p WHERE p.order_id=cj_order_requests.id) AS payment_total_minor,(SELECT p.capture_id FROM cj_live_payments p WHERE p.order_id=cj_order_requests.id) AS capture_id,(SELECT p.verified_at FROM cj_live_payments p WHERE p.order_id=cj_order_requests.id) AS payment_verified_at FROM cj_order_requests"+(status==="all"?"":" WHERE status=?")+" ORDER BY CASE status WHEN 'requested' THEN 0 WHEN 'processing' THEN 1 ELSE 2 END,created_at DESC,id LIMIT ? OFFSET ?";
   const result=await db.prepare(query).bind(...(status==="all"?[]:[status]),limit,(page-1)*limit).all();
-  return json({ok:true,counts,matched,page,pageSize:limit,orders:(result.results||[]).map(({items_json,...row})=>({...row,items:JSON.parse(items_json),paymentCollected:false,currency:"USD"}))});
+  return json({ok:true,counts,matched,page,pageSize:limit,orders:(result.results||[]).map(({items_json,...row})=>({...row,items:JSON.parse(items_json),paymentCollected:row.payment_status==="paid"&&row.paypal_status==="COMPLETED",currency:"USD"}))});
 }
 async function updateOrder(request,db,id,admin){
   const body=await bodyJSON(request);
@@ -151,8 +153,8 @@ async function updateOrder(request,db,id,admin){
   }
   await ensureTable(db);
   const now=Date.now();
-  const r=await db.prepare("UPDATE cj_order_requests SET status=?,updated_at=?,updated_by=?,fulfilled_at=?,fulfillment_reference=? WHERE id=? AND status=? AND (? NOT IN ('processing','fulfilled') OR NOT EXISTS(SELECT 1 FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id AND r.status='requested'))").bind(to,now,admin.email,to==="fulfilled"?now:null,ref,id,from,to).run();
-  if(r.meta?.changes!==1)reject("Order changed, no longer exists, or has a pending reward discount. Review discounts and refresh the order dashboard.",409);
+  const r=await db.prepare("UPDATE cj_order_requests SET status=?,updated_at=?,updated_by=?,fulfilled_at=?,fulfillment_reference=? WHERE id=? AND status=? AND (? NOT IN ('processing','fulfilled') OR NOT EXISTS(SELECT 1 FROM cj_reward_redemptions r WHERE r.order_id=cj_order_requests.id AND r.status='requested')) AND NOT EXISTS(SELECT 1 FROM cj_live_payments p WHERE p.order_id=cj_order_requests.id AND ((?='cancelled' AND p.status NOT IN ('quoted','closed')) OR (? IN ('processing','fulfilled') AND (p.status<>'paid' OR p.paypal_status<>'COMPLETED' OR p.verified_at IS NULL OR p.verified_at<?))))").bind(to,now,admin.email,to==="fulfilled"?now:null,ref,id,from,to,to,to,now-600000).run();
+  if(r.meta?.changes!==1)reject("Order changed, no longer exists, or has a pending discount, an unresolved payment or stale payment verification. Review payments and refresh the dashboard.",409);
   return json({ok:true,id,status:to,paymentCollected:false,message:"Status recorded. No payment or supplier action was performed."});
 }
 export function isOrderRoute(path){

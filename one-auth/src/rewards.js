@@ -127,6 +127,7 @@ async function reserve(db,id,b){
   const result=await db.prepare(`INSERT OR IGNORE INTO cj_reward_redemptions(order_id,member_id,points,requested_at)
     SELECT o.id,o.member_id,?,? FROM cj_order_requests o
     WHERE o.id=? AND o.member_id=? AND o.status='requested' AND o.item_total_minor>=?*10
+      AND NOT EXISTS(SELECT 1 FROM cj_live_payments p WHERE p.order_id=o.id)
       AND ${wallet("o")}>=?`).bind(points,Date.now(),b.orderId,id,points,points).run();
   if(result.meta?.changes!==1){
     const current=await db.prepare("SELECT member_id,points,status FROM cj_reward_redemptions WHERE order_id=?").bind(b.orderId).first();
@@ -173,7 +174,7 @@ async function decide(db,id,b,admin){
   if(b.action==="releaseDiscount"){
     if(b.confirmUnused!==true)fail("Confirm the approved discount has never been used in a payment or quote accepted by the customer.");
     const result=await db.prepare(`UPDATE cj_reward_redemptions SET status='rejected',decided_at=?,decided_by=?,decision_note=?
-      WHERE order_id=? AND status='approved' AND EXISTS(SELECT 1 FROM cj_order_requests o WHERE o.id=cj_reward_redemptions.order_id AND o.status='requested')`).bind(Date.now(),admin.email,reason,id).run();
+      WHERE order_id=? AND status='approved' AND NOT EXISTS(SELECT 1 FROM cj_live_payments p WHERE p.order_id=cj_reward_redemptions.order_id) AND EXISTS(SELECT 1 FROM cj_order_requests o WHERE o.id=cj_reward_redemptions.order_id AND o.status='requested')`).bind(Date.now(),admin.email,reason,id).run();
     if(result.meta?.changes!==1)fail("Only an unused discount on a still-requested order can be released.",409);
     return {ok:true,message:"Unused discount released; points returned."};
   }
@@ -199,7 +200,8 @@ async function verify(db,id,b,admin){
      SELECT o.id,o.member_id,?,?,?,? FROM cj_order_requests o WHERE o.id=? AND o.status='fulfilled'
      AND o.item_total_minor>=? AND NOT EXISTS(SELECT 1 FROM cj_reward_redemptions r WHERE r.order_id=o.id
        AND (r.status='requested' OR (r.status='approved' AND r.quote_minor-r.points<?)))
-     `).bind(minor,reference,Date.now(),admin.email,id,minor,minor).run();
+     AND NOT EXISTS(SELECT 1 FROM cj_live_payments lp WHERE lp.order_id=o.id AND (lp.status<>'paid' OR lp.paypal_status<>'COMPLETED' OR lp.capture_id IS NULL OR lp.capture_id<>? COLLATE NOCASE OR lp.merchandise_minor<>? OR lp.verified_at IS NULL OR lp.verified_at<?))
+     `).bind(minor,reference,Date.now(),admin.email,id,minor,minor,reference,minor,Date.now()-600000).run();
   if(result.meta?.changes!==1)fail("Only fulfilled orders with a unique payment reference, resolved discount, and net merchandise no higher than the estimate or approved discounted quote can be verified once.",409);
   return {ok:true,message:"Purchase verified for rewards. No payment was collected or transferred."};
 }

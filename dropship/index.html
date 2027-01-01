@@ -21,21 +21,22 @@ main{padding:24px 0 70px}.notice{padding:13px 15px;border-radius:12px;background
 .btn:disabled{opacity:.5;cursor:not-allowed}.checkout{font-size:14px;scroll-margin-top:16px}
 .checkout h3{margin:0 0 8px;font-size:19px;color:var(--navy)}.checkout p{margin:8px 0}
 .checkout-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.basket-total{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-weight:800;color:var(--navy);font-size:16px}
-.basket-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.cart-total{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-weight:800;color:var(--navy);font-size:16px}
+.cart-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .checkout-destination{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .checkout-destination a{font-weight:700;color:var(--navy)}
 .checkout .btn{width:100%;max-width:520px}
-.checkout [hidden],.basket-actions [hidden],#checkout-bar[hidden]{display:none!important}
+.checkout [hidden],.cart-actions [hidden],#checkout-bar[hidden]{display:none!important}
 .checkout-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px #10284d12;padding:10px 16px max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px}
 .checkout-bar strong{display:block;color:var(--navy);font-size:14px}.checkout-bar .btn{white-space:nowrap}
 body.has-cart .footer{padding-bottom:100px}
 @media(min-width:900px){.checkout-bar{left:auto;right:22px;bottom:22px;border:1px solid var(--line);border-radius:14px;width:min(370px,90vw)}}
+.cart-indicator{display:inline-grid;place-items:center;min-width:25px;height:25px;padding:0 6px;background:#1769e8;color:white;border-radius:999px;font-size:13px}.cart-indicator.filled{background:#e63946;color:#fff}.cart{scroll-margin-top:15px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<nav class="nav"><div class="brand">AMATEXGLOBAL <span>STORE</span></div><div><a href="/">Main website</a> &nbsp;·&nbsp; <a href="/one/">AMATEXGLOBAL ONE</a> &nbsp;·&nbsp; <a href="/dropship/rewards.html">Referral &amp; loyalty rewards</a> &nbsp;·&nbsp; <a href="/dropship/wallet.html">Referral wallet</a> &nbsp;·&nbsp; <a href="/dropship/admin.html">Admin import</a> &nbsp;·&nbsp; <a href="/support/chat/">AI live chat</a> &nbsp;·&nbsp; <a href="/support/">Customer support</a> &nbsp;·&nbsp; <a href="https://wa.me/218920828233" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:#fff">WhatsApp</a></div><a class="checkout-link" id="nav-checkout" href="#checkout">Checkout <span id="nav-cart-count">(0)</span></a></nav>
+<nav class="nav"><div class="brand">AMATEXGLOBAL <span>STORE</span></div><div><a href="/">Main website</a> &nbsp;·&nbsp; <a href="/one/">AMATEXGLOBAL ONE</a> &nbsp;·&nbsp; <a href="/dropship/rewards.html">Referral &amp; loyalty rewards</a> &nbsp;·&nbsp; <a href="/dropship/wallet.html">Referral wallet</a> &nbsp;·&nbsp; <a href="/dropship/payments">My orders &amp; payments</a> &nbsp;·&nbsp; <a href="/dropship/admin.html">Admin import</a> &nbsp;·&nbsp; <a href="/support/chat/">AI live chat</a> &nbsp;·&nbsp; <a href="/support/">Customer support</a> &nbsp;·&nbsp; <a href="https://wa.me/218920828233" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:#fff">WhatsApp</a></div><a class="checkout-link" id="nav-checkout" href="#cart" aria-label="Cart, 0 items"><span aria-hidden="true">🛒</span> Cart <span class="cart-indicator" id="nav-cart-count" aria-live="polite" aria-atomic="true">0</span></a></nav>
 <section class="hero"><div class="eyebrow">A SEPARATE GLOBAL SHOPPING DESTINATION</div><h1>Discover products.<br>Shop across borders.</h1><p>Explore selected products supplied through our dropshipping partner. Product availability and delivery options are checked with the supplier before an order can be confirmed.</p>
 <form class="searchbar" id="search-form"><input id="search" type="search" placeholder="Search products…" aria-label="Search products"><button type="submit">Search</button></form></section>
 </div></header>
@@ -301,18 +302,18 @@ body.has-cart .footer{padding-bottom:100px}
 <p class="muted">Warehouse stock shows where a listing was sourced, not where it can be delivered.</p>
 <div class="sectionhead"><h2>Shop products</h2><small id="count">Loading catalogue…</small></div>
 <section id="products" class="grid" aria-live="polite"><div class="empty">Loading approved products…</div></section>
-<section class="cart" id="basket">
-  <h2>Your basket <span id="cart-count" class="muted">(0 items)</span></h2>
-  <div id="cart-items" class="muted">Your basket is empty.</div>
-  <div class="basket-total"><span>Merchandise subtotal</span><span id="cart-subtotal">$0.00</span></div>
+<section class="cart" id="cart">
+  <h2>Your cart <span id="cart-count" class="muted">(0 items)</span></h2>
+  <div id="cart-items" class="muted">Your cart is empty.</div>
+  <div class="cart-total"><span>Merchandise subtotal</span><span id="cart-subtotal">$0.00</span></div>
   <p class="muted">Shipping, taxes and duties are not included.</p>
-  <div class="basket-actions"><button type="button" id="checkout-button" class="btn" disabled>Proceed to checkout</button><a class="muted" href="#products">Continue shopping</a></div>
+  <div class="cart-actions"><button type="button" id="checkout-button" class="btn" disabled>Proceed to checkout</button><a class="muted" href="#products">Continue shopping</a></div>
   <section class="checkout" id="checkout" aria-labelledby="checkout-heading">
     <div class="checkout-heading"><h3 id="checkout-heading" tabindex="-1">Customer checkout</h3></div>
-    <p class="muted">Order request only — no online payment is collected yet.</p><p class="muted">After submitting a request, eligible members can <a href="/dropship/rewards.html">request a rewards discount</a> before the final quote and payment.</p>
+    <p class="muted">First submit your order request, then review your confirmed total and pay securely with PayPal from <a href="/dropship/payments">My orders &amp; payments</a> when available.</p><p class="muted">After submitting a request, eligible members can <a href="/dropship/rewards.html">request a rewards discount</a> before the final quote and payment.</p>
     <p id="order-unavailable" role="status">Checking checkout availability…</p>
     <div id="order-available" hidden>
-      <p>Submit your basket for review. AmatexGlobal will confirm exact variants, stock, shipping, taxes and final price before arranging payment. No payment or automatic dispatch occurs here.</p>
+      <p>Submit your cart for review. AmatexGlobal will confirm exact variants, stock, shipping, taxes and final price before publishing your payment quote. No payment or automatic dispatch occurs here. After submitting, open My orders &amp; payments to enter your delivery address.</p>
       <p class="checkout-destination"><strong>Deliver to:</strong> <span id="checkout-destination">Choose a country</span> <a href="#destination" id="change-destination">Change</a></p>
       <p><a href="/" target="_blank" rel="noopener">Sign in or create a free AmatexGlobal customer account</a> (opens in a new tab). Return here to complete checkout.</p>
       <form id="order-form" class="order-form">
@@ -325,8 +326,8 @@ body.has-cart .footer{padding-bottom:100px}
     <p id="order-result" role="status" aria-live="polite"></p>
   </section>
 </section>
-<div class="checkout-bar" id="checkout-bar" hidden><div><strong id="bar-summary">Basket · 0 items</strong><span class="muted">Shipping confirmed before payment</span></div><button class="btn" id="bar-checkout" type="button">Checkout</button></div>
+<div class="checkout-bar" id="checkout-bar" hidden><div><strong id="bar-summary">Cart · 0 items</strong><span class="muted">Shipping confirmed before payment</span></div><button class="btn" id="bar-checkout" type="button">Checkout</button></div>
 </main>
 <footer class="footer"><div class="wrap">© <span id="year"></span> AMATEXGLOBAL. Product prices and stock can change. Availability, shipping and final charges are confirmed before payment.</div></footer>
-<script src="/dropship/store.js?v=20270101-customer-checkout" defer></script>
+<script src="/dropship/store.js?v=20270101-live-cart" defer></script>
 </body></html>
