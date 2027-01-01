@@ -44,3 +44,10 @@ test("product directory is readable without JavaScript and links to the next pag
  assert.match(html,new RegExp("href=\"/dropship/product/"+ids[0]+"\""));assert.match(html,/Next products/);
  const second=await directoryPage(new Request("https://amatexglobal.com/dropship/products/?after="+ids[99]),fetcher);assert.match(await second.text(),/Product 101/);
 });
+test("existing public catalogue supports staggered Pages and backend deployment",async()=>{
+ const oldProduct={id:ids[0],name:"Old public product",price:10,sku:"SKU-1"};
+ const legacy=async url=>new Response(JSON.stringify(url.includes("seo-catalogue")?{error:"Dropshipping endpoint not found."}:{connected:true,products:[oldProduct]}),{status:url.includes("seo-catalogue")?404:200});
+ assert.match(await (await sitemap(legacy)).text(),new RegExp(ids[0]));
+ assert.equal((await productPage(ids[0],legacy)).status,200);
+ assert.equal((await productPage(ids[1],legacy)).status,404);
+});

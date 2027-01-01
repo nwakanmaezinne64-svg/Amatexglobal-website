@@ -16,8 +16,22 @@ async function load(query,fetcher){
   for(const [key,value] of Object.entries(query))if(value)url.searchParams.set(key,value);
   return fetcher(url.toString(),{headers:{Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(12000)});
 }
+// During independent Pages/Worker rollouts retain the existing public catalogue.
+async function legacyCatalogue(fetcher){
+  const response=await fetcher(ORIGIN+"/api/dropship/products",{headers:{Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error("Catalogue service unavailable");
+  const data=await response.json();
+  if(data.connected!==true||data.setupRequired||!Array.isArray(data.products))throw Error("Invalid catalogue response");
+  return {products:data.products.map(product).filter(Boolean),nextCursor:null,partial:data.products.length>=100};
+}
+async function isOldBackend(res){
+  if(res.status!==404)return false;
+  const body=await res.clone().json().catch(()=>null);
+  return body?.error==="Dropshipping endpoint not found.";
+}
 export async function cataloguePage(after="",fetcher=fetch){
   const res=await load({after},fetcher);
+  if(!after&&await isOldBackend(res))return legacyCatalogue(fetcher);
   if(!res.ok)throw Error("Catalogue service unavailable");
   const data=await res.json();
   if(!Array.isArray(data.products)||!(data.nextCursor===null||productId.test(data.nextCursor)))throw Error("Invalid catalogue response");
@@ -39,9 +53,16 @@ export async function productPage(id,fetcher=fetch){
   if(!productId.test(id||""))return unavailable(404);
   try{
     const res=await load({id},fetcher);
-    if(res.status===404){const d=await res.json().catch(()=>null);return unavailable(d?.error==="Product not found."?404:503);}
-    if(!res.ok)return unavailable(503);
-    const p=product((await res.json()).product);
+    let p;
+    if(await isOldBackend(res)){
+      const legacy=await legacyCatalogue(fetcher);
+      p=legacy.products.find(item=>item.id===id);
+      if(!p)return unavailable(legacy.partial?503:404);
+    }else{
+      if(res.status===404){const d=await res.json().catch(()=>null);return unavailable(d?.error==="Product not found."?404:503);}
+      if(!res.ok)return unavailable(503);
+      p=product((await res.json()).product);
+    }
     if(!p||p.id!==id)return unavailable(503);
     const url=absolute(pathFor(p.id)),desc=description(p);
     // Don't assert availability, reviews, product brand or a purchase offer before verification.
