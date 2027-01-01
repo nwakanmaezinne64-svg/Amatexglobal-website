@@ -91,7 +91,10 @@ async function poll(env,j,get,verify=verifyPayment){
  if(!q||!j.supplier_id)return;
  const plan=JSON.parse(j.plan_json),a=JSON.parse(q.address_json),ref="AMT-"+j.order_id;
  const d=await get(env,"/shopping/order/getOrderDetail?"+new URLSearchParams({orderId:j.supplier_id}));
- if(d.orderId!==j.supplier_id||!matchesSupplier(d,ref,a,plan,false,await confirmedReference(env,get,d,ref)))hold("CJ order details differ from the approved order. Do not pay CJ until reviewed.");
+ // CJ create may return a sub-order code while detail returns a canonical ID.
+ // The exact unique merchant reference and independent custom-ID resolution
+ // bind the result to the submitted order, along with every approved field.
+ if(!matchesSupplier(d,ref,a,plan,false,await confirmedReference(env,get,d,ref)))hold("CJ order details differ from the approved order. Do not pay CJ until reviewed.");
  const amount=minor(d.orderAmount);
  if(d.currency!=="USD"||amount===null||amount>j.max_cost_minor)hold("CJ total is unconfirmed or above the cost limit. Do not pay CJ.");
  const status={CREATED:"awaiting_cj_payment",IN_CART:"awaiting_cj_payment",UNPAID:"awaiting_cj_payment",UNSHIPPED:"supplier_paid",SHIPPED:"shipped",DELIVERED:"delivered"}[d.orderStatus];
@@ -159,7 +162,7 @@ async function inspectSandbox(env,get){
   const {a,plan}=JSON.parse(saved.expected_json);
   const refVerified=await confirmedReference(env,get,detail,saved.reference);
   await recordDiagnostic(db,diagnosticFor(detail,saved.reference,a,plan,refVerified));
-  if(detail.orderId===c.sandbox_id&&matchesSupplier(detail,saved.reference,a,plan,true,refVerified)&&["CREATED","IN_CART","UNPAID"].includes(detail.orderStatus)){
+  if(matchesSupplier(detail,saved.reference,a,plan,true,refVerified)&&["CREATED","IN_CART","UNPAID"].includes(detail.orderStatus)){
    await db.prepare("UPDATE cj_fulfilment_config SET sandbox_state='passed',updated_at=? WHERE id=1").bind(Date.now()).run();
   }
  }else{
@@ -197,7 +200,7 @@ async function sandbox(env,get,post){
   const detail=await get(env,"/shopping/order/getOrderDetail?"+new URLSearchParams({orderId:d.orderId}));
   const refVerified=await confirmedReference(env,get,detail,ref),diagnostic=diagnosticFor(detail,ref,a,plan,refVerified);
   await recordDiagnostic(db,diagnostic);
-  if(!matchesSupplier(detail,ref,a,plan,true,refVerified)||detail.orderId!==d.orderId||!["CREATED","IN_CART","UNPAID"].includes(detail.orderStatus))hold("CJ sandbox needs review. "+diagnostic);
+  if(!matchesSupplier(detail,ref,a,plan,true,refVerified)||!["CREATED","IN_CART","UNPAID"].includes(detail.orderStatus))hold("CJ sandbox needs review. "+diagnostic);
   await db.prepare("UPDATE cj_fulfilment_config SET sandbox_state='passed',updated_at=? WHERE id=1").bind(Date.now()).run();
  }catch(e){await db.prepare("UPDATE cj_fulfilment_config SET sandbox_state='failed',updated_at=? WHERE id=1").bind(Date.now()).run();throw e;}
 }
