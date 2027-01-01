@@ -38,8 +38,8 @@ async function fingerprint(req,key){
 function area(path){
   if(path==="/api/admin-security"||path==="/api/dropship/admin/security")return "Security center";
   if(path.startsWith("/api/admin-google")||path.startsWith("/api/auth/")||["/api/login","/api/register","/api/logout","/api/me"].includes(path))return "Sign-in and accounts";
-  if(path.startsWith("/api/dropship/admin/")||path==="/api/staff/roles"||path==="/api/paypal-auth-check"||path==="/api/cj-auth-check")return "Administration";
-  if(path.startsWith("/api/dropship/"))return "Store and checkout";
+  if(path==="/api/admin-live-payments"||path.startsWith("/api/dropship/admin/")||path==="/api/staff/roles"||path==="/api/paypal-auth-check"||path==="/api/cj-auth-check")return "Administration";
+  if(path==="/api/live-payments"||path.startsWith("/api/dropship/"))return "Store and checkout";
   if(path.startsWith("/api/market/"))return "Marketplace";
   if(path.startsWith("/api/support"))return "Support";
   return "Other API";

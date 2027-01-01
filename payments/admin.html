@@ -22,12 +22,12 @@
 <p class="minor">If you are not signed in, <a href="/admin/signin">sign in directly as administrator</a> using your existing AmatexGlobal account. You will return here automatically.</p>
 </section>
 <section>
-<h2>Production checkout is not active</h2>
-<p><a href="/payments/checkout-test">Open administrator checkout test (CJ shipping + PayPal Sandbox)</a></p>
+<h2>Real customer checkout</h2>
+<p><a href="/payments/live-admin"><strong>Manage and enable live customer payments</strong></a></p><p><a href="/payments/checkout-test">Open administrator checkout test (CJ shipping + PayPal Sandbox)</a></p>
 <p>A successful authentication test is only the first step. Before customers pay, merchant eligibility, approved products, final shipping and taxes, secure order creation and capture, payment recording, and fulfilment must be verified.</p>
 <p class="minor">Expected Cloudflare Production secrets: <code>PAYPAL_CLIENT_ID</code> and <code>PAYPAL_CLIENT_SECRET</code>. Optional variable <code>PAYPAL_ENV</code> selects <code>live</code> (default) or <code>sandbox</code>. Do not paste credentials here.</p>
 </section>
-</main>
+<p><a href="/payments/live-admin">Live customer payments &amp; final quotes (owner only)</a></p></main>
 <script>
 const button = document.getElementById("test");
 const status = document.getElementById("status");
@@ -53,7 +53,7 @@ button.addEventListener("click", async () => {
     });
     const data = await response.json().catch(() => {throw new Error("Payment endpoint returned an unreadable response. Check the Pages deployment.");});
     if (!response.ok || data.connected !== true) throw new Error(data.error || "Could not verify authentication.");
-    show("API authentication successful (" + data.mode + "). Checkout is not yet enabled.", "ok");
+    show("API authentication successful (" + data.mode + "). Live checkout activation is managed separately.", "ok");
   } catch (error) {
     show("Not verified: " + error.message, "fail");
   } finally {button.disabled = false;}
