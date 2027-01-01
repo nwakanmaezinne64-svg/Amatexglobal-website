@@ -1,5 +1,5 @@
 import {json,requireDatabase,findSessionMember} from "../_lib/auth.js";
-const DAY=86400000, categories=["Website","Store","Academy","ONE / Community","Customer support","Other"], sections=["Homepage","Store","Product catalogue","Product detail","ONE","AI chat","Feedback","Policies"];
+const DAY=86400000, categories=["Website","Store","Academy","ONE / Community","Customer support","Other"], sections=["Homepage","Store","Product catalogue","Product detail","ONE","AI chat","Feedback","Policies","Shop picks","Shop picks · TikTok","Shop picks · YouTube","Shop picks · Pinterest","Shop picks · Facebook","Shop picks · Instagram","Shop picks · WhatsApp"];
 const uuid=/^[0-9a-f-]{36}$/i;
 const schema=[
 "CREATE TABLE IF NOT EXISTS ag_conversion_daily (day TEXT NOT NULL,stage TEXT NOT NULL,n INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(day,stage))",
