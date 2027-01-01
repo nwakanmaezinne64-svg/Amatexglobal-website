@@ -5,7 +5,7 @@ function status(message,error=false){$("status").textContent=message;$("status")
 async function api(path=API,body){const r=await fetch(path,{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json",...(body?{"Content-Type":"application/json"}:{})},method:body?"POST":"GET",body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"Service unavailable.");return d;}
 async function act(body,message){if(busy)return;busy=true;for(const b of document.querySelectorAll("button"))b.disabled=true;status("Working…");try{render(await api(API,body));status(message);}catch(e){status(e.message,true);}finally{busy=false;for(const b of document.querySelectorAll("button"))b.disabled=false;syncButtons();}}
 let current;
-function syncButtons(){if(!current)return;$("enable").disabled=current.enabled||current.sandboxState!=="passed";$("pause").disabled=!current.enabled;$("sandbox").disabled=current.sandboxState==="passed";}
+function syncButtons(){if(!current)return;$("enable").disabled=current.enabled||current.sandboxState!=="passed";$("pause").disabled=!current.enabled;$("sandbox").disabled=current.sandboxState==="passed";$("inspect").disabled=!current.sandboxId;}
 function labeled(form,name,type="text",value=""){const l=el("label",name),i=el("input");i.type=type;i.value=value;i.required=true;l.append(i);form.append(l);return i;}
 function row(card,name,value){const p=el("p"),b=el("strong",name+": ");p.append(b,document.createTextNode(String(value??"—")));card.append(p);}
 async function addPlan(card,o){
@@ -24,7 +24,7 @@ async function addPlan(card,o){
 }
 function render(d){
  current=d;$("controls").hidden=false;$("mode").textContent=d.enabled?"ON — automatic CJ order creation; manual supplier payment.":"OFF — no new automatic supplier submissions.";
- $("test").textContent="CJ sandbox: "+d.sandboxState.replaceAll("_"," ")+(d.sandboxId?" · "+d.sandboxId:"");syncButtons();
+ $("test").textContent="CJ sandbox: "+d.sandboxState.replaceAll("_"," ")+(d.sandboxId?" · "+d.sandboxId:"");$("diagnostic").textContent=d.sandboxDiagnostic||"";syncButtons();
  const root=$("orders");root.replaceChildren();
  if(!d.orders.length)root.append(el("p","No approved customer quotes yet. New orders will appear here.","muted"));
  const requested=new URL(location.href).searchParams.get("order");
@@ -45,6 +45,7 @@ function render(d){
 }
 async function refresh(){try{render(await api());status("Administrator verified.");}catch(e){$("controls").hidden=true;$("orders").replaceChildren();status(e.message,true);}}
 $("sandbox").onclick=()=>{if(confirm("Run one synthetic CJ sandbox order? No real money or shipment is involved."))act({action:"sandbox",confirm:true},"CJ sandbox order verified.");};
+$("inspect").onclick=()=>act({action:"inspect_sandbox",confirm:true},"CJ sandbox details inspected.");
 $("enable").onclick=()=>{if(confirm("Enable automatic CJ order creation after fresh PayPal verification? You will pay the supplier manually."))act({action:"enable",confirm:true},"Automatic CJ order creation enabled. Supplier payment remains manual.");};
 $("pause").onclick=()=>act({action:"pause",confirm:true},"Automatic supplier submission paused. Previously submitted CJ orders are not cancelled.");
 $("refresh").onclick=refresh;refresh();
