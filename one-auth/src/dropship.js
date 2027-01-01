@@ -10,7 +10,7 @@ const json = (data, status=200) => new Response(JSON.stringify(data), {status, h
 const fail=(message,status=502)=>json({connected:false,error:message},status);
 const cookieValue=(req,name)=>{for(const part of (req.headers.get("Cookie")||"").split(";")){const i=part.indexOf("=");if(i>0&&part.slice(0,i).trim()===name)return part.slice(i+1).trim();}return null;};
 async function digest(value){const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
-async function requireAdmin(request,env){
+export async function requireAdmin(request,env){
   const owner=String(env.ADMIN_EMAIL||"").toLowerCase();
   // The main Pages site issues a separate protected administrator session.
   const pagesSession=cookieValue(request,"__Host-amatex_session");
