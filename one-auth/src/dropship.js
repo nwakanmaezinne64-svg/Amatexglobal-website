@@ -1,3 +1,4 @@
+import { seoCatalogue } from "./seo-catalogue.js";
 import { handleFulfilment } from "./fulfilment.js";
 import { handleCheckout } from "./checkout.js";
 import { handleCustomerAI } from "./customer-ai.js";
@@ -111,6 +112,7 @@ async function connection(env){
 export async function handleDropshipRequest(request,env,url){
   try{
     const path=url.pathname,method=request.method;
+    if(path==="/api/dropship/seo-catalogue")return seoCatalogue(request,env,url);
     if(path==="/api/dropship/support-ai"||path==="/api/dropship/support-ai/status")return handleCustomerAI(request,env,url);
     if(path==="/api/dropship/admin/fulfilment")return handleFulfilment(request,env,await requireAdmin(request,env),cjGet,cjPost);
     if(path==="/api/dropship/admin/automation")return automationStatus(request,env,requireAdmin);
