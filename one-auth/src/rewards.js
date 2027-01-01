@@ -24,7 +24,7 @@ const SCHEMA=[
   "CREATE INDEX IF NOT EXISTS cj_reward_redemption_member ON cj_reward_redemptions(member_id,status)",
   "CREATE INDEX IF NOT EXISTS cj_reward_redemption_status ON cj_reward_redemptions(status,requested_at)"
 ];
-async function ensure(db){
+export async function ensure(db){
   await ensureTable(db);
   for(const sql of SCHEMA)await db.prepare(sql).run();
 }
