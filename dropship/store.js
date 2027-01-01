@@ -29,6 +29,7 @@ function openCheckout(){
   $("checkout").scrollIntoView({block:"start",behavior:"smooth"});
   $("checkout-heading").focus({preventScroll:true});
   if(!cart.size){orderMessage("Add a product to your cart to start checkout.");return;}
+  window.agConversion?.("checkout_started");
   if(!orderReady){orderMessage("Order checkout is not available right now. Your cart is kept.",true);return;}
   if(!$("destination").value)orderMessage("Choose your delivery country to continue.");
   else orderMessage("Review your cart and submit your order request below.");
@@ -39,6 +40,7 @@ function addProduct(p){
   if(quantity>=5){orderMessage("A request can include up to five units of each product.",true);return false;}
   if(!cart.has(p.id)&&cart.size>=10){orderMessage("A request can include up to ten different products.",true);return false;}
   cart.set(p.id,{product:p,quantity:quantity+1});
+  window.agConversion?.("cart_added");
   renderCart();orderMessage("Item added. Select Checkout when you are ready.");return true;
 }
 function filtered(){const q=$("search").value.trim().toLowerCase(),country=$("country").value,sort=$("sort").value;let list=products.filter(p=>(!q||[p.name,p.sku,p.category].some(x=>String(x||"").toLowerCase().includes(q)))&&(!country||String(p.countryCode||"").toUpperCase()===country));if(sort==="price-low")list.sort((a,b)=>Number(a.price)-Number(b.price));if(sort==="price-high")list.sort((a,b)=>Number(b.price)-Number(a.price));return list;}
@@ -57,7 +59,7 @@ function renderCart(){
     remove.addEventListener("click",()=>{if(submitting)return;cart.delete(id);renderCart();});
     right.append(remove);line.append(label,right);root.append(line);
   }
-  if(!count)root.textContent="Your cart is empty.";
+  if(!count){root.textContent="Your cart is empty.";$("restore-notice").hidden=true;}
   $("cart-count").textContent="("+count+" items)";
   $("nav-cart-count").textContent=String(count);
   $("nav-cart-count").classList.toggle("filled",count>0);
@@ -99,13 +101,14 @@ $("order-form").addEventListener("submit",async event=>{
     if(!res.ok||!data.ok||!data.orderId)throw new Error(data.error||"Unable to send your order request. Please try again.");
     orderMessage("Order request received! Reference: "+data.orderId+". Merchandise estimate: "+money(data.itemTotalMinor/100)+" (shipping and taxes not included). No payment has been taken. Open My orders & payments to add your delivery address and review the final quote.");
     const link=document.createElement("a");link.href="/dropship/payments?order="+encodeURIComponent(data.orderId);link.textContent=" Enter delivery address and view order";$("order-result").append(link);
-    cart.clear();activeRequest=null;$("order-city").value="";$("order-notes").value="";renderCart();
+    cart.clear();$("restore-notice").hidden=true;activeRequest=null;$("order-city").value="";$("order-notes").value="";renderCart();
   }catch(error){orderMessage(error.message||"Could not send your order request. Please try again.",true);}
   finally{submitting=false;for(const id of ["order-city","order-notes","destination"])$(id).disabled=false;updateRequestButton();}
 });
 
 $("search").value=(new URLSearchParams(location.search).get("q")||"").slice(0,80);
 restoreCart();
+$("restore-notice").hidden=!cart.size;
 $("destination").addEventListener("change",destinationChanged);destinationChanged();
 $("nav-checkout").addEventListener("click",event=>{event.preventDefault();$("cart").scrollIntoView({block:"start",behavior:"smooth"});});
 $("checkout-button").addEventListener("click",openCheckout);

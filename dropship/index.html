@@ -47,7 +47,7 @@ body.has-cart .footer{padding-bottom:100px}
 </div></header>
 <main class="wrap">
 <section class="notice" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap" aria-label="Store rewards"><div><strong>Earn loyalty points &amp; invite friends</strong><div>Earn points on verified purchases and referrals. Request a store discount with your points (subject to approval).</div></div><a class="btn secondary" style="text-decoration:none" href="/dropship/rewards.html">My rewards</a></section>
-<div id="status" class="notice status" role="status">Connecting to the product catalogue…</div>
+<section class="notice" id="shopping-help"><strong>Shop with confidence</strong><p>Choose a product, add it to your cart, confirm your destination and request a final quote before paying. Need help? <a href="/support/chat/">Ask AI customer care</a> · <a href="https://wa.me/218920828233" target="_blank" rel="noopener noreferrer">WhatsApp our team</a>.</p><p><a class="btn secondary" href="/?join=1&amp;return=store">Create free customer account</a> <a href="/dropship/payments">My orders &amp; payments</a></p><p id="restore-notice" hidden role="status">Your saved cart is ready. <a href="#checkout">Continue checkout</a> or keep shopping.</p></section><div id="status" class="notice status" role="status">Connecting to the product catalogue…</div>
 <section class="notice" aria-label="Delivery destination"><label for="destination"><strong>Deliver to</strong></label> <select id="destination" style="font:inherit;max-width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><option value="">Select your country</option>
 <optgroup label="Africa">
 <option value="NG">Nigeria</option>
@@ -321,7 +321,7 @@ body.has-cart .footer{padding-bottom:100px}
     <div id="order-available" hidden>
       <p>Submit your cart for review. AmatexGlobal will confirm exact variants, stock, shipping, taxes and final price before publishing your payment quote. No payment or automatic dispatch occurs here. After submitting, open My orders &amp; payments to enter your delivery address.</p>
       <p class="checkout-destination"><strong>Deliver to:</strong> <span id="checkout-destination">Choose a country</span> <a href="#destination" id="change-destination">Change</a></p>
-      <p><a href="/" target="_blank" rel="noopener">Sign in or create a free AmatexGlobal customer account</a> (opens in a new tab). Return here to complete checkout.</p>
+      <p><a href="/?join=1&amp;return=store">Sign in or create a free AmatexGlobal customer account</a>. Your cart stays in this tab and you will return here after signing in.</p>
       <form id="order-form" class="order-form">
         <label for="order-city">Delivery city or postal area (optional)</label><input id="order-city" maxlength="100" autocomplete="address-level2" placeholder="e.g. Lagos">
         <label for="order-notes">Preferred options (optional)</label><input id="order-notes" maxlength="200" placeholder="e.g. blue, size M">
@@ -335,5 +335,5 @@ body.has-cart .footer{padding-bottom:100px}
 <div class="checkout-bar" id="checkout-bar" hidden><div><strong id="bar-summary">Cart · 0 items</strong><span class="muted">Shipping confirmed before payment</span></div><button class="btn" id="bar-checkout" type="button">Checkout</button></div>
 </main>
 <footer class="footer"><div class="wrap">© <span id="year"></span> AMATEXGLOBAL. Product prices and stock can change. Availability, shipping and final charges are confirmed before payment.</div></footer>
-<script src="/dropship/store.js?v=20270101-product-seo" defer></script>
+<script src="/conversion-events.js" defer></script><script src="/dropship/store.js?v=20270101-conversion" defer></script>
 <script src="/site-insights.js" defer></script></body></html>

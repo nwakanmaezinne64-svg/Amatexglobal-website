@@ -1,0 +1,3 @@
+# Customer conversion centre
+
+Owner dashboard `/admin/conversion`. Reads genuine Pages member counts and shared STORE_DB order and verified live payment records, not sandbox. No mutation or new credential required. Aggregate opt-in activity begins after deployment and is not linked to payment identity; no attributable purchase rate is asserted. The customer store provides a same-tab checkout return after registration/login, cart recovery prompt, direct shopping assistance and accurate quote flow. No automated marketing messages, discounts, or new payment commitments. If a data source is unavailable, it is explicitly reported as unavailable. Verify production sign-in, checkout return, and dashboard numbers. No live payment test is performed.
