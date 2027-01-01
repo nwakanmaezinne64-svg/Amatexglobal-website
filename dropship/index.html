@@ -14,11 +14,28 @@ main{padding:24px 0 70px}.notice{padding:13px 15px;border-radius:12px;background
 @media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding:0 26px}}
 @media(min-width:980px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .checkout [hidden]{display:none!important}.order-form{display:grid;gap:6px;max-width:520px}.order-form input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;width:100%;color:var(--ink)}.order-form button{justify-self:start}.order-form button:disabled{opacity:.5;cursor:not-allowed}#order-result{font-weight:750;overflow-wrap:anywhere}#order-result.error{color:#a21b1b}
+
+.nav .checkout-link{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:10px;background:#fff;color:var(--navy);font-weight:800;white-space:nowrap}
+.product-actions{display:grid;gap:7px;margin-top:auto}.product .product-actions .btn{margin-top:0}
+.btn.secondary{background:#fff;color:var(--navy);border:1px solid #adc7ec}
+.btn:disabled{opacity:.5;cursor:not-allowed}.checkout{font-size:14px;scroll-margin-top:16px}
+.checkout h3{margin:0 0 8px;font-size:19px;color:var(--navy)}.checkout p{margin:8px 0}
+.checkout-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.basket-total{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-weight:800;color:var(--navy);font-size:16px}
+.basket-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.checkout-destination{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.checkout-destination a{font-weight:700;color:var(--navy)}
+.checkout .btn{width:100%;max-width:520px}
+.checkout [hidden],.basket-actions [hidden],#checkout-bar[hidden]{display:none!important}
+.checkout-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px #10284d12;padding:10px 16px max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.checkout-bar strong{display:block;color:var(--navy);font-size:14px}.checkout-bar .btn{white-space:nowrap}
+body.has-cart .footer{padding-bottom:100px}
+@media(min-width:900px){.checkout-bar{left:auto;right:22px;bottom:22px;border:1px solid var(--line);border-radius:14px;width:min(370px,90vw)}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<nav class="nav"><div class="brand">AMATEXGLOBAL <span>STORE</span></div><div><a href="/">Main website</a> &nbsp;·&nbsp; <a href="/one/">AMATEXGLOBAL ONE</a> &nbsp;·&nbsp; <a href="/dropship/admin.html">Admin import</a> &nbsp;·&nbsp; <a href="/support/chat/">AI live chat</a> &nbsp;·&nbsp; <a href="/support/">Customer support</a> &nbsp;·&nbsp; <a href="https://wa.me/218920828233" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:#fff">WhatsApp</a></div></nav>
+<nav class="nav"><div class="brand">AMATEXGLOBAL <span>STORE</span></div><div><a href="/">Main website</a> &nbsp;·&nbsp; <a href="/one/">AMATEXGLOBAL ONE</a> &nbsp;·&nbsp; <a href="/dropship/admin.html">Admin import</a> &nbsp;·&nbsp; <a href="/support/chat/">AI live chat</a> &nbsp;·&nbsp; <a href="/support/">Customer support</a> &nbsp;·&nbsp; <a href="https://wa.me/218920828233" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:#fff">WhatsApp</a></div><a class="checkout-link" id="nav-checkout" href="#checkout">Checkout <span id="nav-cart-count">(0)</span></a></nav>
 <section class="hero"><div class="eyebrow">A SEPARATE GLOBAL SHOPPING DESTINATION</div><h1>Discover products.<br>Shop across borders.</h1><p>Explore selected products supplied through our dropshipping partner. Product availability and delivery options are checked with the supplier before an order can be confirmed.</p>
 <form class="searchbar" id="search-form"><input id="search" type="search" placeholder="Search products…" aria-label="Search products"><button type="submit">Search</button></form></section>
 </div></header>
@@ -278,13 +295,37 @@ main{padding:24px 0 70px}.notice{padding:13px 15px;border-radius:12px;background
 <option value="EH">Western Sahara</option>
 <option value="YE">Yemen</option>
 </optgroup>
-</select><p id="delivery-status" role="status" style="margin:10px 0 0">Choose your delivery destination. Shipping availability has not yet been verified for individual products. Online checkout is disabled.</p></section>
+</select><p id="delivery-status" role="status" style="margin:10px 0 0">Choose your delivery destination. Shipping eligibility and final charges are confirmed before payment.</p></section>
 <div class="filters"><label for="country">Warehouse stock </label><select id="country"><option value="">All warehouse countries</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="DE">Germany</option><option value="FR">France</option><option value="CN">China</option></select><label for="sort">Sort </label><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div>
 <p class="muted">Warehouse stock shows where a listing was sourced, not where it can be delivered.</p>
 <div class="sectionhead"><h2>Shop products</h2><small id="count">Loading catalogue…</small></div>
 <section id="products" class="grid" aria-live="polite"><div class="empty">Loading approved products…</div></section>
-<section class="cart" id="basket"><h2>Your basket <span id="cart-count" class="muted">(0 items)</span></h2><div id="cart-items" class="muted">Your basket is empty.</div><div class="checkout"><p id="order-unavailable" role="status">Online checkout is disabled. Order requests are not available yet.</p><div id="order-available" hidden><strong>Request an order</strong><p>Send your basket for review. Online checkout is disabled: this is an unpaid request, not a confirmed sale. AmatexGlobal will contact you through your member account email to verify your product options, stock, shipping, final price and payment arrangements. No payment is taken and no product is dispatched automatically.</p><p><a href="/" target="_blank" rel="noopener">Sign in or create your AmatexGlobal account on the main site</a> (opens in a new tab).</p><form id="order-form" class="order-form"><label for="order-city">Delivery city or postal area (optional)</label><input id="order-city" maxlength="100" autocomplete="address-level2" placeholder="e.g. Lagos"><label for="order-notes">Preferred options (optional)</label><input id="order-notes" maxlength="200" placeholder="e.g. blue, size M"><p class="muted">Select your delivery country above. Do not enter card information, passwords or a full street address.</p><button id="order-send" class="btn" type="submit" disabled>Send unpaid order request</button></form><p id="order-result" role="status" aria-live="polite"></p></div></div></section>
+<section class="cart" id="basket">
+  <h2>Your basket <span id="cart-count" class="muted">(0 items)</span></h2>
+  <div id="cart-items" class="muted">Your basket is empty.</div>
+  <div class="basket-total"><span>Merchandise subtotal</span><span id="cart-subtotal">$0.00</span></div>
+  <p class="muted">Shipping, taxes and duties are not included.</p>
+  <div class="basket-actions"><button type="button" id="checkout-button" class="btn" disabled>Proceed to checkout</button><a class="muted" href="#products">Continue shopping</a></div>
+  <section class="checkout" id="checkout" aria-labelledby="checkout-heading">
+    <div class="checkout-heading"><h3 id="checkout-heading" tabindex="-1">Customer checkout</h3></div>
+    <p class="muted">Order request only — no online payment is collected yet.</p>
+    <p id="order-unavailable" role="status">Checking checkout availability…</p>
+    <div id="order-available" hidden>
+      <p>Submit your basket for review. AmatexGlobal will confirm exact variants, stock, shipping, taxes and final price before arranging payment. No payment or automatic dispatch occurs here.</p>
+      <p class="checkout-destination"><strong>Deliver to:</strong> <span id="checkout-destination">Choose a country</span> <a href="#destination" id="change-destination">Change</a></p>
+      <p><a href="/" target="_blank" rel="noopener">Sign in or create a free AmatexGlobal customer account</a> (opens in a new tab). Return here to complete checkout.</p>
+      <form id="order-form" class="order-form">
+        <label for="order-city">Delivery city or postal area (optional)</label><input id="order-city" maxlength="100" autocomplete="address-level2" placeholder="e.g. Lagos">
+        <label for="order-notes">Preferred options (optional)</label><input id="order-notes" maxlength="200" placeholder="e.g. blue, size M">
+        <p class="muted">Do not enter card information, passwords or a full street address.</p>
+        <button id="order-send" class="btn" type="submit" disabled>Submit order request — no payment</button>
+      </form>
+    </div>
+    <p id="order-result" role="status" aria-live="polite"></p>
+  </section>
+</section>
+<div class="checkout-bar" id="checkout-bar" hidden><div><strong id="bar-summary">Basket · 0 items</strong><span class="muted">Shipping confirmed before payment</span></div><button class="btn" id="bar-checkout" type="button">Checkout</button></div>
 </main>
-<footer class="footer"><div class="wrap">© <span id="year"></span> AMATEXGLOBAL. Product prices and stock can change. Delivery estimates are confirmed at checkout once shipping integration is enabled.</div></footer>
-<script src="/dropship/store.js?v=20261231-site-fix" defer></script>
+<footer class="footer"><div class="wrap">© <span id="year"></span> AMATEXGLOBAL. Product prices and stock can change. Availability, shipping and final charges are confirmed before payment.</div></footer>
+<script src="/dropship/store.js?v=20270101-customer-checkout" defer></script>
 </body></html>
