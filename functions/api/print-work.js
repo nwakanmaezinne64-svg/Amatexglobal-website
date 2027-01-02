@@ -58,6 +58,7 @@ async function change(db,m,b){
  if(b.action==="assign"){
   const job=id(b.jobId),worker=id(b.memberId),fee=b.feeCents,ref=str(b.fundingRef,150);
   if(!Number.isSafeInteger(fee)||fee<1||fee>10000000||b.fundingConfirmed!==true)fail("Enter an agreed USD fee and confirm funding has been verified separately.");
+  const paymentTable=await first(db,"SELECT name FROM sqlite_master WHERE type='table' AND name='ag_print_payment'");if(paymentTable){const payment=await first(db,"SELECT status,worker_minor FROM ag_print_payment WHERE job_id=?",job);if(payment&&(payment.status!=="paid"||payment.worker_minor!==fee))fail("This quote requires verified customer payment and the agreed worker fee from the final price.",409);}
   const r=await run(db,`INSERT OR IGNORE INTO ag_print_work(job_id,worker_id,fee_cents,funding_ref,assigned_by,stage,assigned_at,updated_at) SELECT j.id,p.member_id,?,?,?,'assigned',?,? FROM ag_print_jobs j JOIN ag_print_workers p ON p.member_id=? AND p.status='approved' JOIN members m ON m.id=p.member_id AND m.status='active' WHERE j.id=? AND j.status='quote-ready'`,fee,ref,m.id,now,now,worker,job);
   if(!r.meta?.changes)fail("Request must have a ready quote and an approved worker, and must not already be assigned.",409);return json({ok:true},201);
  }
