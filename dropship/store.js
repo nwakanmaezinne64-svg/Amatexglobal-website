@@ -44,10 +44,21 @@ function addProduct(p){
   renderCart();orderMessage("Item added. Select Checkout when you are ready.");return true;
 }
 function filtered(){const q=$("search").value.trim().toLowerCase(),country=$("country").value,sort=$("sort").value;let list=products.filter(p=>(!q||[p.name,p.sku,p.category].some(x=>String(x||"").toLowerCase().includes(q)))&&(!country||String(p.countryCode||"").toUpperCase()===country));if(sort==="price-low")list.sort((a,b)=>Number(a.price)-Number(b.price));if(sort==="price-high")list.sort((a,b)=>Number(b.price)-Number(a.price));return list;}
-function render(){const root=$("products"),list=filtered();root.replaceChildren();$("count").textContent=list.length+" products";if(!list.length){const e=document.createElement("div");e.className="empty";e.textContent=products.length?"No products match your search.":"No approved products are available yet.";root.append(e);return;}for(const p of list){const card=document.createElement("article");card.className="product";const img=document.createElement("img");img.className="photo";img.loading="lazy";img.alt=cleanText(p.name);img.src=p.image||"";img.onerror=()=>img.remove();const body=document.createElement("div");body.className="productbody";const title=document.createElement("h3");const productLink=document.createElement("a");productLink.href="/dropship/product/"+encodeURIComponent(p.id);productLink.textContent=cleanText(p.name);title.append(productLink);const price=document.createElement("div");price.className="price";price.textContent=money(p.price);const meta=document.createElement("div");meta.className="meta";meta.textContent=[p.category,p.sku].filter(Boolean).join(" · ");const actions=document.createElement("div");actions.className="product-actions";
+function renderCard(p,root){const card=document.createElement("article");card.className="product";const img=document.createElement("img");img.className="photo";img.loading="lazy";img.alt=cleanText(p.name);img.src=p.image||"";img.onerror=()=>img.remove();const body=document.createElement("div");body.className="productbody";const title=document.createElement("h3");const productLink=document.createElement("a");productLink.href="/dropship/product/"+encodeURIComponent(p.id);productLink.textContent=cleanText(p.name);title.append(productLink);const price=document.createElement("div");price.className="price";price.textContent=money(p.price);const meta=document.createElement("div");meta.className="meta";meta.textContent=[p.category,p.sku].filter(Boolean).join(" · ");const actions=document.createElement("div");actions.className="product-actions";
   const add=document.createElement("button");add.type="button";add.className="btn secondary";add.textContent="Add to cart";add.addEventListener("click",()=>addProduct(p));
   const checkout=document.createElement("button");checkout.type="button";checkout.className="btn";checkout.textContent="Checkout";checkout.setAttribute("aria-label","Checkout "+cleanText(p.name));checkout.addEventListener("click",()=>{if(submitting)return;if(cart.has(p.id)||addProduct(p))openCheckout();});
-  actions.append(add,checkout);body.append(title,price,meta,actions);if(img.src)card.append(img);card.append(body);root.append(card);}}
+  actions.append(add,checkout);body.append(title,price,meta,actions);if(img.src)card.append(img);card.append(body);root.append(card);}
+const FEATURED_IDS=["8127f2b0-c6bc-4e95-a908-bff5f280236c","417f96fe-1c05-4f4c-be75-1388760e2aed","4cc7c24c-49ef-429e-b22d-23288e769607"];
+function render(){
+  const root=$("products"),list=filtered(),featured=$("featured-products"),section=$("featured-picks");
+  root.replaceChildren();$("count").textContent=list.length+" products";
+  const canFeature=!$("search").value.trim()&&!$("country").value&&$("sort").value==="featured";
+  const picks=canFeature?FEATURED_IDS.map(id=>list.find(p=>p.id===id&&Number.isFinite(p.price)&&p.price>0)).filter(Boolean):[];
+  if(featured&&section){featured.replaceChildren();section.hidden=!picks.length;for(const p of picks)renderCard(p,featured);}
+  if(!list.length){const e=document.createElement("div");e.className="empty";e.textContent=products.length?"No products match your search.":"No approved products are available yet.";root.append(e);return;}
+  const featuredIds=new Set(picks.map(p=>p.id));const ordered=[...picks,...list.filter(p=>!featuredIds.has(p.id))];
+  for(const p of ordered)renderCard(p,root);
+}
 function renderCart(){
   const root=$("cart-items");root.replaceChildren();let count=0,totalMinor=0;
   for(const [id,row] of cart){
