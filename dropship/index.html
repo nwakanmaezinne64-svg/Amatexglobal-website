@@ -37,6 +37,7 @@ main{padding:24px 0 70px}.notice{padding:13px 15px;border-radius:12px;background
 body.has-cart .footer{padding-bottom:100px}
 @media(min-width:900px){.checkout-bar{left:auto;right:22px;bottom:22px;border:1px solid var(--line);border-radius:14px;width:min(370px,90vw)}}
 .cart-indicator{display:inline-grid;place-items:center;min-width:25px;height:25px;padding:0 6px;background:#1769e8;color:white;border-radius:999px;font-size:13px}.cart-indicator.filled{background:#e63946;color:#fff}.cart{scroll-margin-top:15px}
+.featured-section{margin:24px 0;padding:18px;background:#fff;border:1px solid var(--line);border-radius:16px}.featured-section[hidden]{display:none}.featured-section .sectionhead{margin:0 0 8px;align-items:center}.featured-section .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.featured-section .meta{color:var(--muted)}.featured-section .sectionhead a{font-weight:700;font-size:13px}.featured-section .subhead{color:var(--muted);font-size:13px;margin:0 0 14px}@media(min-width:620px){.featured-section .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -305,6 +306,7 @@ body.has-cart .footer{padding-bottom:100px}
 </select><p id="delivery-status" role="status" style="margin:10px 0 0">Choose your delivery destination. Shipping eligibility and final charges are confirmed before payment.</p></section>
 <div class="filters"><label for="country">Warehouse stock </label><select id="country"><option value="">All warehouse countries</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="DE">Germany</option><option value="FR">France</option><option value="CN">China</option></select><label for="sort">Sort </label><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div>
 <p class="muted">Warehouse stock shows where a listing was sourced, not where it can be delivered.</p>
+<section class="featured-section" id="featured-picks" aria-labelledby="featured-heading" hidden><div class="sectionhead"><h2 id="featured-heading">Featured picks</h2><a href="/shop-picks/">See all selected products →</a></div><p class="subhead">Start with these affordable everyday essentials. Shipping and availability are confirmed before payment.</p><div id="featured-products" class="grid"></div></section>
 <div class="sectionhead"><h2>Shop products</h2><a href="/shop-picks/">Today’s picks</a> · <a href="/dropship/products/">Browse product catalogue</a><small id="count">Loading catalogue…</small></div>
 <section id="products" class="grid" aria-live="polite"><div class="empty">Loading approved products…</div></section>
 <span id="basket" aria-hidden="true"></span>
@@ -335,5 +337,5 @@ body.has-cart .footer{padding-bottom:100px}
 <div class="checkout-bar" id="checkout-bar" hidden><div><strong id="bar-summary">Cart · 0 items</strong><span class="muted">Shipping confirmed before payment</span></div><button class="btn" id="bar-checkout" type="button">Checkout</button></div>
 </main>
 <footer class="footer"><div class="wrap">© <span id="year"></span> AMATEXGLOBAL. Product prices and stock can change. Availability, shipping and final charges are confirmed before payment.</div></footer>
-<script src="/conversion-events.js" defer></script><script src="/dropship/store.js?v=20270101-conversion" defer></script>
+<script src="/conversion-events.js" defer></script><script src="/dropship/store.js?v=20270102-featured" defer></script>
 <script src="/site-insights.js" defer></script></body></html>
