@@ -210,3 +210,6 @@ export async function verifyForFulfilment(env,id){
   await active(env,db,r?.merchant_id);
   return Boolean(r?.status==="paid"&&r.paypal_status==="COMPLETED"&&r.capture_id===q.capture_id&&r.verified_at>Date.now()-60000&&["requested","processing"].includes(r.order_status));
 }
+
+// Shared, verified PayPal primitives used by print quotations; CJ routes remain unchanged.
+export {token,pp,active,amountMatches,shippingMatches,approval,credentials,PayError,usd};
